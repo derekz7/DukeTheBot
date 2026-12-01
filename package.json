@@ -1,5 +1,5 @@
 {
-  "name": "discord-bot",
+  "name": "dukethebot",
   "version": "1.0.0",
   "description": "Discord bot: nghe nhạc + quản lý server (honeypot anti-spam, ticket gỡ timeout)",
   "main": "src/index.js",

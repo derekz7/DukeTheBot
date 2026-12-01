@@ -3,7 +3,7 @@
 module.exports = {
   apps: [
     {
-      name: 'discord-bot',
+      name: 'DukeTheBot',
       script: 'src/index.js',
       cwd: __dirname,
       autorestart: true, // tự chạy lại khi bot crash

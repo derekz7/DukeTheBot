@@ -1,4 +1,4 @@
-# Discord Bot — Nhạc + Quản lý server
+# DukeTheBot — Nhạc + Quản lý server
 
 ## Tính năng
 - **Nhạc**: `/play` `/skip` `/stop` `/pause` `/resume` `/queue` `/nowplaying` `/volume` `/loop` `/shuffle` (YouTube, SoundCloud, Spotify…)

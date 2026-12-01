@@ -1,0 +1,25 @@
+# Thư viện (cài lại bằng npm install)
+node_modules/
+
+# Token, bí mật — KHÔNG BAO GIỜ commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dữ liệu server (cấu hình từng server) và log (chứa ID/tên/nội dung tin nhắn người dùng)
+data/
+logs/
+*.log
+
+# File đóng gói khi deploy lên VPS
+*.tgz
+*.zip
+
+# PM2 / hệ điều hành / editor
+.pm2/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

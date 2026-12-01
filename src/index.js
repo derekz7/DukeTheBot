@@ -1,0 +1,77 @@
+const { Client, Collection, Events, GatewayIntentBits, Partials } = require('discord.js');
+const config = require('./config');
+const commands = require('./commands');
+const { initPlayer } = require('./music/player');
+const antispam = require('./moderation/antispam');
+const tickets = require('./moderation/tickets');
+const musicControls = require('./music/controls');
+const { ensurePanels } = require('./moderation/panel');
+const guildConfig = require('./guildConfig');
+const logger = require('./logger');
+
+if (!config.token) {
+  console.error('Thiếu DISCORD_TOKEN trong .env');
+  process.exit(1);
+}
+
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent, // privileged: bật trong Developer Portal
+    GatewayIntentBits.GuildVoiceStates,
+    GatewayIntentBits.DirectMessages, // nhận tương tác nút trong DM
+  ],
+  partials: [Partials.Channel],
+});
+
+client.commands = new Collection(commands.map((c) => [c.data.name, c]));
+
+client.once(Events.ClientReady, async (c) => {
+  await initPlayer(c);
+  logger.info(null, 'bot', `✅ Đã đăng nhập: ${c.user.tag} — ${c.guilds.cache.size} server`);
+  for (const g of c.guilds.cache.values()) logger.info(g, 'bot', `Bot online (${g.memberCount} thành viên)`);
+  logger.info(null, 'bot', `Log được ghi tại: ${logger.LOG_DIR}`);
+  await ensurePanels(c);
+  for (const g of c.guilds.cache.values()) {
+    if (!guildConfig.get(g.id).enabled) logger.info(g, 'bot', 'Spam Catch chưa bật — dùng /setup spamcatch để cấu hình');
+  }
+});
+
+client.on(Events.GuildCreate, (g) => logger.info(g, 'bot', `Bot được thêm vào server (${g.memberCount} thành viên)`));
+client.on(Events.GuildDelete, (g) => logger.info(g, 'bot', 'Bot bị xoá khỏi server'));
+
+client.on(Events.MessageCreate, (message) => {
+  antispam.handleMessage(message).catch((e) => logger.error(message.guild, 'antispam', e));
+});
+
+client.on(Events.InteractionCreate, async (interaction) => {
+  try {
+    if (interaction.isChatInputCommand()) {
+      const cmd = client.commands.get(interaction.commandName);
+      logger.info(interaction.guild, 'command', `${interaction.user.tag} (${interaction.user.id}) dùng ${interaction.toString()}`);
+      if (cmd) await cmd.execute(interaction);
+      return;
+    }
+    if (interaction.isButton() && interaction.customId.startsWith('music:')) {
+      await musicControls.handleControl(interaction);
+      return;
+    }
+    if (interaction.isButton() || interaction.isModalSubmit()) {
+      await tickets.handleComponent(interaction);
+    }
+  } catch (e) {
+    logger.error(interaction.guild, 'interaction', `${interaction.customId ?? interaction.commandName ?? '?'} từ ${interaction.user.tag}:`, e);
+    const payload = { content: '❌ Đã có lỗi xảy ra.', ephemeral: true };
+    if (interaction.isRepliable()) {
+      if (interaction.deferred || interaction.replied) await interaction.followUp(payload).catch(() => {});
+      else await interaction.reply(payload).catch(() => {});
+    }
+  }
+});
+
+process.on('unhandledRejection', (e) => logger.error(null, 'unhandledRejection', e));
+// Tránh để lỗi lẻ (vd: lỗi voice) làm sập cả bot -> vẫn giữ anti-spam/ticket hoạt động
+process.on('uncaughtException', (e) => logger.error(null, 'uncaughtException', e));
+
+client.login(config.token);

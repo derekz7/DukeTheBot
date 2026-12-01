@@ -1,0 +1,7 @@
+// Gom tất cả slash command. Thêm file mới thì require vào đây.
+module.exports = [
+  ...require('./music'),
+  ...require('./moderation'),
+  ...require('./setup'),
+  ...require('./invite'),
+];

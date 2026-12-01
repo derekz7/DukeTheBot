@@ -2,37 +2,46 @@ const { SlashCommandBuilder, EmbedBuilder, Colors } = require('discord.js');
 const { useMainPlayer, QueueRepeatMode } = require('discord-player');
 const config = require('../config');
 const { volumeBar, MAX_VOLUME } = require('../music/controls');
+const { forGuild, describe, choice } = require('../i18n');
+const logger = require('../logger');
 
 const getQueue = (interaction) => useMainPlayer().nodes.get(interaction.guildId);
 
 /** Kiểm tra user đang ở cùng voice với bot và có hàng chờ. */
-function requireQueue(interaction) {
+function requireQueue(interaction, tr) {
   const queue = getQueue(interaction);
   if (!queue || !queue.currentTrack) {
-    interaction.reply({ content: '❌ Hiện không có bài nào đang phát.', ephemeral: true });
+    interaction.reply({ content: tr('music.noTrack'), ephemeral: true });
     return null;
   }
   const vc = interaction.member.voice.channel;
   if (!vc || vc.id !== queue.channel?.id) {
-    interaction.reply({ content: '❌ Bạn phải ở cùng kênh voice với bot.', ephemeral: true });
+    interaction.reply({ content: tr('music.sameVoice'), ephemeral: true });
     return null;
   }
   return queue;
 }
 
+const LOOP_MODES = {
+  off: QueueRepeatMode.OFF,
+  track: QueueRepeatMode.TRACK,
+  queue: QueueRepeatMode.QUEUE,
+  autoplay: QueueRepeatMode.AUTOPLAY,
+};
+
 module.exports = [
   {
-    data: new SlashCommandBuilder()
-      .setName('play')
-      .setDescription('Phát nhạc từ tên bài hoặc link (YouTube, SoundCloud, Spotify...)')
-      .addStringOption((o) => o.setName('query').setDescription('Tên bài hoặc link').setRequired(true)),
+    data: describe(new SlashCommandBuilder().setName('play'), 'cmd.play').addStringOption((o) =>
+      describe(o.setName('query'), 'cmd.play.query').setRequired(true),
+    ),
     async execute(interaction) {
+      const tr = forGuild(interaction.guild);
       const vc = interaction.member.voice.channel;
-      if (!vc) return interaction.reply({ content: '❌ Bạn cần vào một kênh voice trước.', ephemeral: true });
+      if (!vc) return interaction.reply({ content: tr('music.joinVoice'), ephemeral: true });
 
       const me = interaction.guild.members.me;
       if (me.voice.channelId && me.voice.channelId !== vc.id) {
-        return interaction.reply({ content: '❌ Bot đang phát ở kênh voice khác.', ephemeral: true });
+        return interaction.reply({ content: tr('music.busyElsewhere'), ephemeral: true });
       }
 
       await interaction.deferReply();
@@ -58,73 +67,79 @@ module.exports = [
           },
         });
         const msg = searchResult.hasPlaylist()
-          ? `📃 Đã thêm playlist **${searchResult.playlist.title}** (${searchResult.tracks.length} bài)`
-          : `🔎 Đã tìm thấy: **${track.title}**`;
+          ? tr('music.playlistAdded', { title: searchResult.playlist.title, count: searchResult.tracks.length })
+          : tr('music.found', { title: track.title });
         return interaction.editReply(msg);
       } catch (e) {
-        require('../logger').error(interaction.guild, 'play', `"${query}" từ ${interaction.user.tag} lỗi:`, e);
-        return interaction.editReply(`❌ Không phát được: ${e.message}`);
+        logger.error(interaction.guild, 'play', `"${query}" từ ${interaction.user.tag} lỗi:`, e);
+        return interaction.editReply(tr('music.playFailed', { error: e.message }));
       }
     },
   },
   {
-    data: new SlashCommandBuilder().setName('skip').setDescription('Bỏ qua bài hiện tại'),
+    data: describe(new SlashCommandBuilder().setName('skip'), 'cmd.skip'),
     async execute(interaction) {
-      const queue = requireQueue(interaction);
+      const tr = forGuild(interaction.guild);
+      const queue = requireQueue(interaction, tr);
       if (!queue) return;
       const title = queue.currentTrack.title;
       queue.node.skip();
-      return interaction.reply(`⏭️ Đã bỏ qua **${title}**`);
+      return interaction.reply(tr('music.skipped', { title }));
     },
   },
   {
-    data: new SlashCommandBuilder().setName('stop').setDescription('Dừng phát và rời kênh voice'),
+    data: describe(new SlashCommandBuilder().setName('stop'), 'cmd.stop'),
     async execute(interaction) {
-      const queue = requireQueue(interaction);
+      const tr = forGuild(interaction.guild);
+      const queue = requireQueue(interaction, tr);
       if (!queue) return;
       queue.delete();
-      return interaction.reply('⏹️ Đã dừng phát nhạc.');
+      return interaction.reply(tr('music.stopped'));
     },
   },
   {
-    data: new SlashCommandBuilder().setName('pause').setDescription('Tạm dừng'),
+    data: describe(new SlashCommandBuilder().setName('pause'), 'cmd.pause'),
     async execute(interaction) {
-      const queue = requireQueue(interaction);
+      const tr = forGuild(interaction.guild);
+      const queue = requireQueue(interaction, tr);
       if (!queue) return;
       queue.node.setPaused(true);
-      return interaction.reply('⏸️ Đã tạm dừng.');
+      return interaction.reply(tr('music.paused'));
     },
   },
   {
-    data: new SlashCommandBuilder().setName('resume').setDescription('Tiếp tục phát'),
+    data: describe(new SlashCommandBuilder().setName('resume'), 'cmd.resume'),
     async execute(interaction) {
-      const queue = requireQueue(interaction);
+      const tr = forGuild(interaction.guild);
+      const queue = requireQueue(interaction, tr);
       if (!queue) return;
       queue.node.setPaused(false);
-      return interaction.reply('▶️ Tiếp tục phát.');
+      return interaction.reply(tr('music.resumed'));
     },
   },
   {
-    data: new SlashCommandBuilder().setName('queue').setDescription('Xem hàng chờ'),
+    data: describe(new SlashCommandBuilder().setName('queue'), 'cmd.queue'),
     async execute(interaction) {
+      const tr = forGuild(interaction.guild);
       const queue = getQueue(interaction);
-      if (!queue?.currentTrack) return interaction.reply({ content: 'Hàng chờ trống.', ephemeral: true });
+      if (!queue?.currentTrack) return interaction.reply({ content: tr('music.queueEmpty'), ephemeral: true });
       const tracks = queue.tracks.toArray();
       const lines = tracks.slice(0, 10).map((t, i) => `**${i + 1}.** ${t.title} — \`${t.duration}\``);
-      if (tracks.length > 10) lines.push(`...và ${tracks.length - 10} bài nữa`);
+      if (tracks.length > 10) lines.push(tr('music.queueMore', { count: tracks.length - 10 }));
       const embed = new EmbedBuilder()
         .setColor(Colors.Blurple)
-        .setTitle('🎵 Hàng chờ')
-        .setDescription(`**Đang phát:** ${queue.currentTrack.title}\n\n${lines.join('\n') || '*Không có bài tiếp theo*'}`);
+        .setTitle(tr('music.queueTitle'))
+        .setDescription(`${tr('music.queueNow', { title: queue.currentTrack.title })}\n\n${lines.join('\n') || tr('music.queueNoNext')}`);
       return interaction.reply({ embeds: [embed] });
     },
   },
   {
-    data: new SlashCommandBuilder().setName('nowplaying').setDescription('Bài đang phát'),
+    data: describe(new SlashCommandBuilder().setName('nowplaying'), 'cmd.nowplaying'),
     async execute(interaction) {
+      const tr = forGuild(interaction.guild);
       const queue = getQueue(interaction);
       const track = queue?.currentTrack;
-      if (!track) return interaction.reply({ content: 'Không có bài nào đang phát.', ephemeral: true });
+      if (!track) return interaction.reply({ content: tr('music.noTrack'), ephemeral: true });
       const embed = new EmbedBuilder()
         .setColor(Colors.Green)
         .setTitle(track.title)
@@ -132,69 +147,49 @@ module.exports = [
         .setThumbnail(track.thumbnail)
         .setDescription(queue.node.createProgressBar() ?? '')
         .addFields(
-          { name: 'Tác giả', value: track.author || '?', inline: true },
-          { name: 'Yêu cầu bởi', value: track.requestedBy ? `${track.requestedBy}` : '?', inline: true },
+          { name: tr('music.author'), value: track.author || '?', inline: true },
+          { name: tr('music.requestedBy'), value: track.requestedBy ? `${track.requestedBy}` : '?', inline: true },
         );
       return interaction.reply({ embeds: [embed] });
     },
   },
   {
-    data: new SlashCommandBuilder()
-      .setName('volume')
-      .setDescription('Xem hoặc chỉnh âm lượng')
-      .addIntegerOption((o) =>
-        o
-          .setName('value')
-          .setDescription(`0-${MAX_VOLUME} (bỏ trống để xem âm lượng hiện tại)`)
-          .setMinValue(0)
-          .setMaxValue(MAX_VOLUME),
-      ),
+    data: describe(new SlashCommandBuilder().setName('volume'), 'cmd.volume').addIntegerOption((o) =>
+      describe(o.setName('value'), 'cmd.volume.value').setMinValue(0).setMaxValue(MAX_VOLUME),
+    ),
     async execute(interaction) {
-      const queue = requireQueue(interaction);
+      const tr = forGuild(interaction.guild);
+      const queue = requireQueue(interaction, tr);
       if (!queue) return;
       const v = interaction.options.getInteger('value');
-      if (v === null) return interaction.reply({ content: `🔊 Âm lượng hiện tại: ${volumeBar(queue.node.volume)}`, ephemeral: true });
+      if (v === null) return interaction.reply({ content: tr('music.volumeCurrent', { bar: volumeBar(queue.node.volume) }), ephemeral: true });
       queue.node.setVolume(v);
-      return interaction.reply(`🔊 ${interaction.user} chỉnh âm lượng: ${volumeBar(v)}`);
+      return interaction.reply(tr('music.volumeSet', { user: interaction.user, bar: volumeBar(v) }));
     },
   },
   {
-    data: new SlashCommandBuilder()
-      .setName('loop')
-      .setDescription('Chế độ lặp')
-      .addStringOption((o) =>
-        o
-          .setName('mode')
-          .setDescription('Kiểu lặp')
-          .setRequired(true)
-          .addChoices(
-            { name: 'Tắt', value: 'off' },
-            { name: 'Bài hiện tại', value: 'track' },
-            { name: 'Cả hàng chờ', value: 'queue' },
-            { name: 'Autoplay (tự thêm bài liên quan)', value: 'autoplay' },
-          ),
-      ),
+    data: describe(new SlashCommandBuilder().setName('loop'), 'cmd.loop').addStringOption((o) =>
+      describe(o.setName('mode'), 'cmd.loop.mode')
+        .setRequired(true)
+        .addChoices(...Object.keys(LOOP_MODES).map((m) => choice(`loop.${m}`, m))),
+    ),
     async execute(interaction) {
-      const queue = requireQueue(interaction);
+      const tr = forGuild(interaction.guild);
+      const queue = requireQueue(interaction, tr);
       if (!queue) return;
       const mode = interaction.options.getString('mode', true);
-      const map = {
-        off: QueueRepeatMode.OFF,
-        track: QueueRepeatMode.TRACK,
-        queue: QueueRepeatMode.QUEUE,
-        autoplay: QueueRepeatMode.AUTOPLAY,
-      };
-      queue.setRepeatMode(map[mode]);
-      return interaction.reply(`🔁 Chế độ lặp: **${mode}**`);
+      queue.setRepeatMode(LOOP_MODES[mode]);
+      return interaction.reply(tr('music.loopSet', { mode: tr(`loop.${mode}`) }));
     },
   },
   {
-    data: new SlashCommandBuilder().setName('shuffle').setDescription('Xáo trộn hàng chờ'),
+    data: describe(new SlashCommandBuilder().setName('shuffle'), 'cmd.shuffle'),
     async execute(interaction) {
-      const queue = requireQueue(interaction);
+      const tr = forGuild(interaction.guild);
+      const queue = requireQueue(interaction, tr);
       if (!queue) return;
       queue.tracks.shuffle();
-      return interaction.reply('🔀 Đã xáo trộn hàng chờ.');
+      return interaction.reply(tr('music.shuffled'));
     },
   },
 ];

@@ -25,4 +25,7 @@ module.exports = {
   },
 
   defaultVolume: Math.min(num(process.env.DEFAULT_VOLUME, 40), 100),
+
+  // Ngôn ngữ mặc định cho server chưa chọn (/setup language): 'vi' hoặc 'en'
+  defaultLanguage: process.env.DEFAULT_LANGUAGE === 'en' ? 'en' : 'vi',
 };

@@ -8,6 +8,7 @@ const {
 const guildConfig = require('../guildConfig');
 const { isStaff, sendLog, truncate } = require('../utils');
 const logger = require('../logger');
+const { forGuild, formatDuration } = require('../i18n');
 
 /**
  * Lưu thông tin vi phạm gần nhất (để hiển thị trong ticket).
@@ -52,11 +53,11 @@ async function punishSpammer(member, reason, message) {
   if (member.user.bot || isStaff(member)) return false;
   if (member.isCommunicationDisabled()) return false; // đã bị timeout, tránh xử lý lặp
 
+  const tr = forGuild(guild);
+
   if (!member.moderatable) {
     logger.warn(guild, 'punish', `Không thể timeout ${member.user.tag} (${member.id}) — role cao hơn bot. Lý do: ${reason}`);
-    await sendLog(guild, {
-      content: `⚠️ Không thể timeout ${member} (role của bot thấp hơn hoặc thiếu quyền). Lý do: ${reason}`,
-    });
+    await sendLog(guild, { content: tr('punish.cannotTimeout', { member, reason }) });
     return false;
   }
 
@@ -83,19 +84,12 @@ async function punishSpammer(member, reason, message) {
   const until = Math.floor((Date.now() + timeoutMinutes * 60_000) / 1000);
   const dmEmbed = new EmbedBuilder()
     .setColor(Colors.Orange)
-    .setTitle(`Bạn đã bị timeout tại ${guild.name}`)
-    .setDescription(
-      [
-        `**Lý do:** ${reason}`,
-        `**Hết hạn:** <t:${until}:F> (<t:${until}:R>)`,
-        '',
-        'Nếu đây là nhầm lẫn, bấm **Mở ticket** bên dưới và giải thích. Admin sẽ xem xét và gỡ timeout cho bạn.',
-      ].join('\n'),
-    );
+    .setTitle(tr('punish.dmTitle', { guild: guild.name }))
+    .setDescription(tr('punish.dmBody', { reason, until }));
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId(`appeal:open:${guild.id}`)
-      .setLabel('Mở ticket')
+      .setLabel(tr('punish.openTicket'))
       .setEmoji('🎫')
       .setStyle(ButtonStyle.Primary),
   );
@@ -119,14 +113,14 @@ async function punishSpammer(member, reason, message) {
     embeds: [
       new EmbedBuilder()
         .setColor(Colors.Red)
-        .setTitle('🔇 Auto timeout')
+        .setTitle(tr('punish.logTitle'))
         .addFields(
-          { name: 'Thành viên', value: `${member} (\`${member.id}\`)`, inline: true },
-          { name: 'Thời gian', value: `${timeoutMinutes} phút`, inline: true },
-          { name: 'Lý do', value: reason },
-          { name: 'Nội dung', value: truncate(message?.content) },
-          { name: 'Đã xoá', value: `${purged} tin nhắn`, inline: true },
-          { name: 'DM', value: dmOk ? '✅ Đã gửi' : '❌ User chặn DM', inline: true },
+          { name: tr('field.member'), value: `${member} (\`${member.id}\`)`, inline: true },
+          { name: tr('field.duration'), value: formatDuration(tr.lang, timeoutMinutes), inline: true },
+          { name: tr('field.reason'), value: reason },
+          { name: tr('field.content'), value: truncate(message?.content, tr('common.noContent')) },
+          { name: tr('field.purged'), value: tr('punish.purgedValue', { count: purged }), inline: true },
+          { name: tr('field.dm'), value: dmOk ? tr('punish.dmSent') : tr('punish.dmBlocked'), inline: true },
         )
         .setTimestamp(),
     ],

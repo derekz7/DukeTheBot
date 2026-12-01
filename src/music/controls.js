@@ -1,5 +1,6 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { useMainPlayer } = require('discord-player');
+const { forGuild } = require('../i18n');
 
 const VOLUME_STEP = 10;
 const MAX_VOLUME = 100; // >100 là khuếch đại -> vỡ tiếng (clipping), nên chặn ở 100
@@ -28,13 +29,14 @@ async function handleControl(interaction) {
   if (!interaction.isButton() || !interaction.customId.startsWith('music:')) return false;
   const action = interaction.customId.split(':')[1];
 
+  const tr = forGuild(interaction.guild);
   const queue = useMainPlayer().nodes.get(interaction.guildId);
   if (!queue?.currentTrack) {
-    await interaction.reply({ content: '❌ Hiện không có bài nào đang phát.', ephemeral: true });
+    await interaction.reply({ content: tr('music.noTrack'), ephemeral: true });
     return true;
   }
   if (interaction.member.voice.channelId !== queue.channel?.id) {
-    await interaction.reply({ content: '❌ Bạn phải ở cùng kênh voice với bot.', ephemeral: true });
+    await interaction.reply({ content: tr('music.sameVoice'), ephemeral: true });
     return true;
   }
 
@@ -44,7 +46,7 @@ async function handleControl(interaction) {
       const cur = queue.node.volume;
       const next = Math.max(0, Math.min(MAX_VOLUME, cur + (action === 'volup' ? VOLUME_STEP : -VOLUME_STEP)));
       queue.node.setVolume(next);
-      await interaction.reply({ content: `${next > cur ? '🔊' : '🔉'} Âm lượng: ${volumeBar(next)}`, ephemeral: true });
+      await interaction.reply({ content: tr('music.volume', { icon: next > cur ? '🔊' : '🔉', bar: volumeBar(next) }), ephemeral: true });
       break;
     }
     case 'pause': {
@@ -57,13 +59,13 @@ async function handleControl(interaction) {
       const title = queue.currentTrack.title;
       queue.node.skip();
       await interaction.update({ components: [] });
-      await interaction.followUp(`⏭️ ${interaction.user} đã bỏ qua **${title}**`);
+      await interaction.followUp(tr('music.btnSkipped', { user: interaction.user, title }));
       break;
     }
     case 'stop':
       queue.delete();
       await interaction.update({ components: [] });
-      await interaction.followUp(`⏹️ ${interaction.user} đã dừng phát nhạc.`);
+      await interaction.followUp(tr('music.btnStopped', { user: interaction.user }));
       break;
     default:
       return false;

@@ -2,6 +2,7 @@ const guildConfig = require('../guildConfig');
 const { isStaff } = require('../utils');
 const { punishSpammer } = require('./punish');
 const logger = require('../logger');
+const { forGuild } = require('../i18n');
 
 const DUPLICATE_WINDOW_MS = 30_000;
 const history = new Map(); // `${guildId}:${userId}` -> [{ ts, content }]
@@ -39,11 +40,13 @@ async function handleMessage(message) {
     ? list.filter((e) => e.content === list[list.length - 1].content).length
     : 0;
 
+  // Lý do được dịch theo ngôn ngữ server (hiện trong DM, ticket, kênh log, audit log)
+  const tr = forGuild(message.guild);
   let reason = null;
   if (recent.length >= as.maxMessages) {
-    reason = `Spam: ${recent.length} tin nhắn trong ${as.intervalSeconds} giây`;
+    reason = tr('reason.rate', { count: recent.length, seconds: as.intervalSeconds });
   } else if (dupes >= as.duplicateLimit) {
-    reason = `Spam: lặp lại cùng nội dung ${dupes} lần`;
+    reason = tr('reason.duplicate', { count: dupes });
   }
 
   if (reason) {
@@ -51,8 +54,6 @@ async function handleMessage(message) {
     await punishSpammer(member, reason, message);
   }
 }
-
-const HONEYPOT_REASON = 'Gửi tin nhắn vào kênh bẫy spam';
 
 async function handleHoneypot(message) {
   // Xoá NGAY trước mọi xử lý khác để link spam không kịp hiển thị lâu
@@ -75,7 +76,7 @@ async function handleHoneypot(message) {
     return;
   }
 
-  await punishSpammer(member, HONEYPOT_REASON, message);
+  await punishSpammer(member, forGuild(message.guild)('reason.honeypot'), message);
 }
 
 // Dọn bộ nhớ định kỳ

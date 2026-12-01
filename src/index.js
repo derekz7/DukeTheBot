@@ -8,6 +8,7 @@ const musicControls = require('./music/controls');
 const { ensurePanels } = require('./moderation/panel');
 const guildConfig = require('./guildConfig');
 const logger = require('./logger');
+const { forGuild } = require('./i18n');
 
 if (!config.token) {
   console.error('Thiếu DISCORD_TOKEN trong .env');
@@ -62,7 +63,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
     }
   } catch (e) {
     logger.error(interaction.guild, 'interaction', `${interaction.customId ?? interaction.commandName ?? '?'} từ ${interaction.user.tag}:`, e);
-    const payload = { content: '❌ Đã có lỗi xảy ra.', ephemeral: true };
+    const payload = { content: forGuild(interaction.guild)('common.error'), ephemeral: true };
     if (interaction.isRepliable()) {
       if (interaction.deferred || interaction.replied) await interaction.followUp(payload).catch(() => {});
       else await interaction.reply(payload).catch(() => {});

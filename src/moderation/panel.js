@@ -1,31 +1,20 @@
 const { Colors, EmbedBuilder } = require('discord.js');
 const guildConfig = require('../guildConfig');
 const logger = require('../logger');
+const { forGuild, formatDuration } = require('../i18n');
 
 const PANEL_MARKER = 'honeypot-panel'; // footer để nhận diện tin của bot, tránh gửi trùng
 
-function formatDuration(minutes) {
-  const d = Math.floor(minutes / 1440);
-  const h = Math.floor((minutes % 1440) / 60);
-  const m = minutes % 60;
-  return [d && `${d} ngày`, h && `${h} giờ`, m && `${m} phút`].filter(Boolean).join(' ') || '0 phút';
-}
-
 function buildPanel(guild, cfg) {
+  const tr = forGuild(guild);
   const embed = new EmbedBuilder()
     .setColor(Colors.Red)
-    .setTitle('🚫 KÊNH BẪY SPAM — VUI LÒNG KHÔNG GỬI TIN NHẮN VÀO ĐÂY')
+    .setTitle(tr('panel.title'))
     .setDescription(
-      [
-        'Kênh này được dùng để **tự động phát hiện tài khoản spam link** (thường là tài khoản bị hack, gửi link lừa đảo vào mọi kênh).',
-        '',
-        '⚠️ **Bất kỳ tin nhắn nào gửi vào kênh này** sẽ bị xoá và người gửi sẽ **bị timeout tự động** trong ' +
-          `**${formatDuration(cfg.timeoutMinutes)}**.`,
-        '',
-        '**Lỡ gửi nhầm?**',
-        '📩 **Kiểm tra tin nhắn riêng (DM) từ bot** — bấm nút **🎫 Mở ticket** trong DM và giải thích, admin sẽ xem xét gỡ timeout cho bạn.',
-        `• Không nhận được DM? Hãy bật *"Cho phép tin nhắn trực tiếp từ thành viên server"* (Privacy Settings của server), hoặc liên hệ ${cfg.adminRoleId ? `<@&${cfg.adminRoleId}>` : 'admin'}.`,
-      ].join('\n'),
+      tr('panel.body', {
+        duration: formatDuration(tr.lang, cfg.timeoutMinutes),
+        admin: cfg.adminRoleId ? `<@&${cfg.adminRoleId}>` : tr('panel.adminFallback'),
+      }),
     )
     .setFooter({ text: `${guild.name} • ${PANEL_MARKER}` });
 
@@ -48,12 +37,13 @@ async function findPanel(channel, panelMessageId) {
 /** Gửi hoặc cập nhật bảng thông báo cho 1 server. Trả về { ok, error }. */
 async function ensureGuildPanel(guild) {
   const cfg = guildConfig.get(guild.id);
-  if (!cfg.enabled || !cfg.honeypotChannelId) return { ok: false, error: 'Spam Catch chưa bật' };
+  const tr = forGuild(guild);
+  if (!cfg.enabled || !cfg.honeypotChannelId) return { ok: false, error: tr('panel.errDisabled') };
   try {
     const channel = await guild.channels.fetch(cfg.honeypotChannelId).catch(() => null);
     if (!channel?.isTextBased()) {
       logger.warn(guild, 'panel', `Kênh bẫy ${cfg.honeypotChannelId} không tồn tại hoặc không phải kênh text`);
-      return { ok: false, error: 'Kênh bẫy không tồn tại hoặc không phải kênh text' };
+      return { ok: false, error: tr('panel.errChannel') };
     }
 
     const payload = buildPanel(guild, cfg);
@@ -95,4 +85,4 @@ async function ensurePanels(client) {
   }
 }
 
-module.exports = { ensurePanels, ensureGuildPanel, removeGuildPanel, formatDuration };
+module.exports = { ensurePanels, ensureGuildPanel, removeGuildPanel };

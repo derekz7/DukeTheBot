@@ -21,8 +21,9 @@ async function sendLog(guild, payload) {
   }
 }
 
-function truncate(text, max = 1000) {
-  if (!text) return '*(không có nội dung)*';
+/** Cắt ngắn text cho field của embed. `empty` = chuỗi hiển thị khi không có nội dung (đã dịch). */
+function truncate(text, empty, max = 1000) {
+  if (!text) return empty;
   return text.length > max ? `${text.slice(0, max - 3)}...` : text;
 }
 

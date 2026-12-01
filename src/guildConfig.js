@@ -31,6 +31,7 @@ function defaults() {
     ticketCategoryId: null,
     logChannelId: null,
     panelMessageId: null,
+    language: config.defaultLanguage,
     timeoutMinutes: config.timeoutMinutes,
     purgeMinutes: config.purgeMinutes,
     antispam: { ...config.antispam },

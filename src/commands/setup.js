@@ -1,9 +1,11 @@
 const { ChannelType, Colors, EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } = require('discord.js');
 const guildConfig = require('../guildConfig');
-const { ensureGuildPanel, removeGuildPanel, formatDuration } = require('../moderation/panel');
+const { ensureGuildPanel, removeGuildPanel } = require('../moderation/panel');
+const { forGuild, describe, formatDuration, LANGUAGES, t } = require('../i18n');
 const logger = require('../logger');
 
 const P = PermissionFlagsBits;
+// Tên quyền giữ nguyên tiếng Anh (khớp với tên trong Discord)
 const PERM_NAMES = {
   [P.ViewChannel]: 'View Channel',
   [P.SendMessages]: 'Send Messages',
@@ -20,23 +22,23 @@ function missingPerms(channel, me, perms) {
   return perms.filter((p) => !has?.has(p)).map((p) => PERM_NAMES[p] ?? String(p));
 }
 
-/** Kiểm tra quyền + thứ tự role. Trả về { errors, warnings }. */
-function validate(guild, { channel, category, logChannel }) {
+/** Kiểm tra quyền + thứ tự role. Trả về { errors, warnings } (đã dịch). */
+function validate(guild, tr, { channel, category, logChannel }) {
   const me = guild.members.me;
   const errors = [];
   const warnings = [];
 
-  if (!me.permissions.has(P.ModerateMembers)) errors.push('Bot thiếu quyền **Moderate Members** (cần để timeout).');
+  if (!me.permissions.has(P.ModerateMembers)) errors.push(tr('setup.errModerate'));
 
   const chMissing = missingPerms(channel, me, [P.ViewChannel, P.SendMessages, P.ManageMessages, P.ReadMessageHistory, P.EmbedLinks]);
-  if (chMissing.length) errors.push(`Kênh bẫy ${channel}: bot thiếu quyền ${chMissing.join(', ')}.`);
+  if (chMissing.length) errors.push(tr('setup.errChannel', { channel, perms: chMissing.join(', ') }));
 
   const catMissing = missingPerms(category, me, [P.ViewChannel, P.ManageChannels]);
-  if (catMissing.length) errors.push(`Category **${category.name}**: bot thiếu quyền ${catMissing.join(', ')} (cần để tạo ticket).`);
+  if (catMissing.length) errors.push(tr('setup.errCategory', { name: category.name, perms: catMissing.join(', ') }));
 
   if (logChannel) {
     const logMissing = missingPerms(logChannel, me, [P.ViewChannel, P.SendMessages, P.EmbedLinks]);
-    if (logMissing.length) errors.push(`Kênh log ${logChannel}: bot thiếu quyền ${logMissing.join(', ')}.`);
+    if (logMissing.length) errors.push(tr('setup.errLog', { channel: logChannel, perms: logMissing.join(', ') }));
   }
 
   // Role nằm trên (hoặc ngang) role cao nhất của bot -> member có role đó sẽ KHÔNG bị timeout được
@@ -45,83 +47,98 @@ function validate(guild, { channel, category, logChannel }) {
     .filter((r) => r.id !== guild.id && !r.managed && r.position >= botTop && !r.permissions.has(P.Administrator))
     .sort((a, b) => b.position - a.position);
   if (above.size) {
-    const names = above.first(10).map((r) => `\`${r.name}\``).join(', ');
-    warnings.push(
-      `Có **${above.size} role** nằm trên role của bot (**${me.roles.highest.name}**): ${names}${above.size > 10 ? '…' : ''}.\n` +
-        'Thành viên có các role này sẽ **không bị timeout được**. Vào *Server Settings → Roles* kéo role bot lên trên chúng (dưới role admin).',
-    );
+    const names = above.first(10).map((r) => `\`${r.name}\``).join(', ') + (above.size > 10 ? '…' : '');
+    warnings.push(tr('setup.warnRoles', { count: above.size, botRole: me.roles.highest.name, names }));
   }
-  if (me.permissions.has(P.Administrator)) {
-    warnings.push('Bot đang có quyền **Administrator** — không cần thiết, nên bỏ để an toàn hơn.');
-  }
+  if (me.permissions.has(P.Administrator)) warnings.push(tr('setup.warnAdmin'));
   return { errors, warnings };
 }
 
-function describe(cfg) {
-  const v = (id, fmt) => (id ? fmt(id) : '*chưa đặt*');
+function statusEmbed(cfg, tr) {
+  const v = (id, fmt) => (id ? fmt(id) : tr('common.notSet'));
+  const as = cfg.antispam;
   return new EmbedBuilder()
     .setColor(cfg.enabled ? Colors.Green : Colors.Grey)
-    .setTitle(`🪤 Spam Catch: ${cfg.enabled ? 'ĐANG BẬT' : 'ĐANG TẮT'}`)
+    .setTitle(tr('setup.statusTitle', { on: cfg.enabled }))
     .addFields(
-      { name: 'Kênh bẫy', value: v(cfg.honeypotChannelId, (id) => `<#${id}>`), inline: true },
-      { name: 'Role admin', value: v(cfg.adminRoleId, (id) => `<@&${id}>`), inline: true },
-      { name: 'Category ticket', value: v(cfg.ticketCategoryId, (id) => `<#${id}>`), inline: true },
-      { name: 'Kênh log', value: v(cfg.logChannelId, (id) => `<#${id}>`), inline: true },
-      { name: 'Thời gian timeout', value: formatDuration(cfg.timeoutMinutes), inline: true },
-      { name: 'Xoá tin gần đây', value: `${cfg.purgeMinutes} phút`, inline: true },
+      { name: tr('setup.fHoneypot'), value: v(cfg.honeypotChannelId, (id) => `<#${id}>`), inline: true },
+      { name: tr('setup.fAdminRole'), value: v(cfg.adminRoleId, (id) => `<@&${id}>`), inline: true },
+      { name: tr('setup.fCategory'), value: v(cfg.ticketCategoryId, (id) => `<#${id}>`), inline: true },
+      { name: tr('setup.fLog'), value: v(cfg.logChannelId, (id) => `<#${id}>`), inline: true },
+      { name: tr('setup.fTimeout'), value: formatDuration(tr.lang, cfg.timeoutMinutes), inline: true },
+      { name: tr('setup.fPurge'), value: formatDuration(tr.lang, cfg.purgeMinutes), inline: true },
+      { name: tr('setup.fLanguage'), value: t(cfg.language, 'languageName'), inline: true },
       {
-        name: 'Anti-spam theo tốc độ',
-        value: cfg.antispam.enabled
-          ? `Bật — ≥${cfg.antispam.maxMessages} tin/${cfg.antispam.intervalSeconds}s hoặc lặp ${cfg.antispam.duplicateLimit} lần`
-          : 'Tắt',
+        name: tr('setup.fAntispam'),
+        value: as.enabled
+          ? tr('setup.antispamOn', { max: as.maxMessages, interval: as.intervalSeconds, dup: as.duplicateLimit })
+          : tr('setup.antispamOff'),
       },
     );
 }
 
 module.exports = [
   {
-    data: new SlashCommandBuilder()
-      .setName('setup')
-      .setDescription('Cấu hình bot cho server này')
+    data: describe(new SlashCommandBuilder().setName('setup'), 'cmd.setup')
       .setDefaultMemberPermissions(P.ManageGuild)
       .setDMPermission(false)
       .addSubcommand((s) =>
-        s
-          .setName('spamcatch')
-          .setDescription('Bật/cấu hình Spam Catch: kênh bẫy + ticket gỡ timeout')
+        describe(s.setName('spamcatch'), 'cmd.setup.spamcatch')
           .addChannelOption((o) =>
-            o.setName('channel').setDescription('Kênh bẫy (ai gửi tin vào đây sẽ bị timeout)').addChannelTypes(ChannelType.GuildText).setRequired(true),
+            describe(o.setName('channel'), 'cmd.setup.spamcatch.channel').addChannelTypes(ChannelType.GuildText).setRequired(true),
           )
-          .addRoleOption((o) => o.setName('admin_role').setDescription('Role admin/mod: xem và xử lý ticket').setRequired(true))
+          .addRoleOption((o) => describe(o.setName('admin_role'), 'cmd.setup.spamcatch.admin_role').setRequired(true))
           .addChannelOption((o) =>
-            o.setName('ticket_category').setDescription('Category chứa các kênh ticket').addChannelTypes(ChannelType.GuildCategory).setRequired(true),
+            describe(o.setName('ticket_category'), 'cmd.setup.spamcatch.ticket_category')
+              .addChannelTypes(ChannelType.GuildCategory)
+              .setRequired(true),
           )
           .addChannelOption((o) =>
-            o.setName('log_channel').setDescription('Kênh log hành động của bot (tuỳ chọn)').addChannelTypes(ChannelType.GuildText),
+            describe(o.setName('log_channel'), 'cmd.setup.spamcatch.log_channel').addChannelTypes(ChannelType.GuildText),
           )
           .addIntegerOption((o) =>
-            o.setName('timeout_minutes').setDescription('Thời gian timeout (phút), mặc định 10080 = 7 ngày').setMinValue(1).setMaxValue(40320),
+            describe(o.setName('timeout_minutes'), 'cmd.setup.spamcatch.timeout_minutes').setMinValue(1).setMaxValue(40320),
           ),
       )
       .addSubcommand((s) =>
-        s
-          .setName('antispam')
-          .setDescription('Bật/tắt anti-spam theo tốc độ gửi tin (ngoài kênh bẫy)')
-          .addBooleanOption((o) => o.setName('enabled').setDescription('Bật hay tắt').setRequired(true))
-          .addIntegerOption((o) => o.setName('max_messages').setDescription('Số tin tối đa trong khoảng thời gian (mặc định 6)').setMinValue(2).setMaxValue(50))
-          .addIntegerOption((o) => o.setName('interval_seconds').setDescription('Khoảng thời gian (giây, mặc định 5)').setMinValue(1).setMaxValue(60))
-          .addIntegerOption((o) => o.setName('duplicate_limit').setDescription('Số lần lặp cùng nội dung trong 30s (mặc định 4)').setMinValue(2).setMaxValue(20)),
+        describe(s.setName('antispam'), 'cmd.setup.antispam')
+          .addBooleanOption((o) => describe(o.setName('enabled'), 'cmd.setup.antispam.enabled').setRequired(true))
+          .addIntegerOption((o) => describe(o.setName('max_messages'), 'cmd.setup.antispam.max_messages').setMinValue(2).setMaxValue(50))
+          .addIntegerOption((o) => describe(o.setName('interval_seconds'), 'cmd.setup.antispam.interval_seconds').setMinValue(1).setMaxValue(60))
+          .addIntegerOption((o) => describe(o.setName('duplicate_limit'), 'cmd.setup.antispam.duplicate_limit').setMinValue(2).setMaxValue(20)),
       )
-      .addSubcommand((s) => s.setName('view').setDescription('Xem cấu hình hiện tại'))
-      .addSubcommand((s) => s.setName('disable').setDescription('Tắt Spam Catch và xoá bảng thông báo trong kênh bẫy')),
+      .addSubcommand((s) =>
+        describe(s.setName('language'), 'cmd.setup.language').addStringOption((o) =>
+          describe(o.setName('lang'), 'cmd.setup.language.lang')
+            .setRequired(true)
+            // Tên ngôn ngữ luôn viết bằng chính ngôn ngữ đó
+            .addChoices(...LANGUAGES.map((l) => ({ name: t(l, 'languageName'), value: l }))),
+        ),
+      )
+      .addSubcommand((s) => describe(s.setName('view'), 'cmd.setup.view'))
+      .addSubcommand((s) => describe(s.setName('disable'), 'cmd.setup.disable')),
 
     async execute(interaction) {
       const { guild } = interaction;
       const sub = interaction.options.getSubcommand();
       const cfg = guildConfig.get(guild.id);
+      const tr = forGuild(guild);
 
       if (sub === 'view') {
-        return interaction.reply({ embeds: [describe(cfg)], ephemeral: true });
+        return interaction.reply({ embeds: [statusEmbed(cfg, tr)], ephemeral: true });
+      }
+
+      if (sub === 'language') {
+        const lang = interaction.options.getString('lang', true);
+        await interaction.deferReply({ ephemeral: true });
+        const next = guildConfig.update(guild.id, { language: lang });
+        const trNew = forGuild(guild); // trả lời bằng ngôn ngữ vừa chọn
+        logger.info(guild, 'setup', `${interaction.user.tag} đổi ngôn ngữ sang ${lang}`);
+        if (next.enabled) await ensureGuildPanel(guild); // cập nhật bảng cảnh báo sang ngôn ngữ mới
+        return interaction.editReply({
+          content: `${trNew('setup.languageSet', { name: t(lang, 'languageName') })}\n${trNew('setup.languageCmdNote')}`,
+          embeds: [statusEmbed(next, trNew)],
+        });
       }
 
       if (sub === 'disable') {
@@ -129,7 +146,7 @@ module.exports = [
         await removeGuildPanel(guild, cfg.honeypotChannelId, cfg.panelMessageId);
         const next = guildConfig.update(guild.id, { enabled: false, panelMessageId: null });
         logger.info(guild, 'setup', `${interaction.user.tag} đã TẮT Spam Catch`);
-        return interaction.editReply({ content: '⏹️ Đã tắt Spam Catch. Cấu hình vẫn được giữ, chạy lại `/setup spamcatch` để bật.', embeds: [describe(next)] });
+        return interaction.editReply({ content: tr('setup.disabled'), embeds: [statusEmbed(next, tr)] });
       }
 
       if (sub === 'antispam') {
@@ -142,8 +159,8 @@ module.exports = [
         if (dl !== null) patch.duplicateLimit = dl;
         const next = guildConfig.update(guild.id, { antispam: patch });
         logger.info(guild, 'setup', `${interaction.user.tag} cập nhật anti-spam: ${JSON.stringify(next.antispam)}`);
-        const note = next.enabled ? '' : '\n⚠️ Spam Catch đang tắt — anti-spam chỉ hoạt động sau khi chạy `/setup spamcatch`.';
-        return interaction.reply({ content: `✅ Đã cập nhật anti-spam.${note}`, embeds: [describe(next)], ephemeral: true });
+        const content = next.enabled ? tr('setup.antispamUpdated') : `${tr('setup.antispamUpdated')}\n${tr('setup.antispamNeedsEnable')}`;
+        return interaction.reply({ content, embeds: [statusEmbed(next, tr)], ephemeral: true });
       }
 
       // sub === 'spamcatch'
@@ -154,9 +171,10 @@ module.exports = [
       const logChannel = interaction.options.getChannel('log_channel');
       const timeoutMinutes = interaction.options.getInteger('timeout_minutes');
 
-      const { errors, warnings } = validate(guild, { channel, category, logChannel });
+      const { errors, warnings } = validate(guild, tr, { channel, category, logChannel });
       if (errors.length) {
-        return interaction.editReply(`❌ **Chưa lưu cấu hình** — cần sửa:\n${errors.map((e) => `• ${e}`).join('\n')}`);
+        logger.warn(guild, 'setup', `${interaction.user.tag} chạy /setup spamcatch THẤT BẠI: ${errors.join(' | ')}`);
+        return interaction.editReply(`${tr('setup.notSaved')}\n${errors.map((e) => `• ${e}`).join('\n')}`);
       }
 
       // Đổi sang kênh bẫy khác -> xoá bảng thông báo ở kênh cũ
@@ -182,11 +200,11 @@ module.exports = [
 
       const panel = await ensureGuildPanel(guild);
       const lines = [
-        '✅ **Đã bật Spam Catch** cho server này.',
-        panel.ok ? `📌 Đã gửi/cập nhật bảng cảnh báo trong ${channel}.` : `⚠️ Không gửi được bảng cảnh báo: ${panel.error}`,
+        tr('setup.enabled'),
+        panel.ok ? tr('setup.panelOk', { channel }) : tr('setup.panelFail', { error: panel.error }),
       ];
-      if (warnings.length) lines.push('', '**Lưu ý:**', ...warnings.map((w) => `• ${w}`));
-      return interaction.editReply({ content: lines.join('\n'), embeds: [describe(next)] });
+      if (warnings.length) lines.push('', tr('setup.notes'), ...warnings.map((w) => `• ${w}`));
+      return interaction.editReply({ content: lines.join('\n'), embeds: [statusEmbed(next, tr)] });
     },
   },
 ];

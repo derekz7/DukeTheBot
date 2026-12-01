@@ -8,6 +8,7 @@ const {
   PermissionFlagsBits: P,
   SlashCommandBuilder,
 } = require('discord.js');
+const { forGuild, describe } = require('../i18n');
 
 // Chỉ xin đúng các quyền bot cần (KHÔNG xin Administrator)
 const PERMISSIONS = [
@@ -26,8 +27,9 @@ const PERMISSIONS = [
 
 module.exports = [
   {
-    data: new SlashCommandBuilder().setName('invite').setDescription('Lấy link mời bot vào server khác'),
+    data: describe(new SlashCommandBuilder().setName('invite'), 'cmd.invite'),
     async execute(interaction) {
+      const tr = forGuild(interaction.guild);
       const url = interaction.client.generateInvite({
         scopes: [OAuth2Scopes.Bot, OAuth2Scopes.ApplicationsCommands],
         permissions: PERMISSIONS,
@@ -35,21 +37,12 @@ module.exports = [
 
       const embed = new EmbedBuilder()
         .setColor(Colors.Blurple)
-        .setTitle(`Mời ${interaction.client.user.username} vào server của bạn`)
+        .setTitle(tr('invite.title', { name: interaction.client.user.username }))
         .setThumbnail(interaction.client.user.displayAvatarURL())
-        .setDescription(
-          [
-            'Bấm nút bên dưới, chọn server (bạn cần quyền **Manage Server**) rồi bấm **Authorize**.',
-            '',
-            '**Sau khi mời:**',
-            '1. Vào *Server Settings → Roles*, kéo role của bot lên **trên role thành viên** (dưới role admin) — nếu không bot sẽ không timeout được ai.',
-            '2. Gõ `/setup spamcatch` để bật kênh bẫy spam + ticket.',
-            '3. Nghe nhạc: vào kênh voice và gõ `/play`.',
-          ].join('\n'),
-        );
+        .setDescription(tr('invite.body'));
 
       const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(url).setLabel('Mời bot').setEmoji('➕'),
+        new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(url).setLabel(tr('invite.button')).setEmoji('➕'),
       );
 
       return interaction.reply({ embeds: [embed], components: [row], ephemeral: true });

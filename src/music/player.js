@@ -2,6 +2,7 @@ const { Player } = require('discord-player');
 const { DefaultExtractors } = require('@discord-player/extractor');
 const { controlRow } = require('./controls');
 const logger = require('../logger');
+const { forGuild } = require('../i18n');
 
 async function initPlayer(client) {
   const player = new Player(client);
@@ -18,7 +19,8 @@ async function initPlayer(client) {
     logger.warn(null, 'music', 'Không load được YouTube extractor:', e.message);
   }
 
-  const say = (queue, text) => queue.metadata?.channel?.send(text).catch(() => {});
+  // Gửi tin vào kênh text đã gọi /play, dịch theo ngôn ngữ server
+  const say = (queue, key, params) => queue.metadata?.channel?.send(forGuild(queue.guild)(key, params)).catch(() => {});
 
   player.events.on('playerStart', async (queue, track) => {
     logger.info(queue.guild, 'music', `Phát: ${track.title} — ${track.author} (${track.url}) | yêu cầu bởi ${track.requestedBy?.tag ?? '?'}`);
@@ -27,7 +29,12 @@ async function initPlayer(client) {
     if (old) old.edit({ components: [] }).catch(() => {});
     const msg = await queue.metadata?.channel
       ?.send({
-        content: `🎶 Đang phát: **${track.title}** — ${track.author} (\`${track.duration}\`) · 🔊 ${queue.node.volume}%`,
+        content: forGuild(queue.guild)('music.nowPlaying', {
+          title: track.title,
+          author: track.author,
+          duration: track.duration,
+          volume: queue.node.volume,
+        }),
         components: [controlRow(false)],
       })
       .catch(() => null);
@@ -40,13 +47,13 @@ async function initPlayer(client) {
   player.events.on('queueDelete', clearControls);
   player.events.on('disconnect', clearControls);
   player.events.on('audioTrackAdd', (queue, track) => {
-    if (queue.isPlaying()) say(queue, `➕ Đã thêm vào hàng chờ: **${track.title}**`);
+    if (queue.isPlaying()) say(queue, 'music.trackAdded', { title: track.title });
   });
-  player.events.on('emptyQueue', (queue) => say(queue, '✅ Đã phát hết hàng chờ.'));
-  player.events.on('emptyChannel', (queue) => say(queue, '👋 Không còn ai trong kênh, mình rời đi nhé.'));
+  player.events.on('emptyQueue', (queue) => say(queue, 'music.queueFinished'));
+  player.events.on('emptyChannel', (queue) => say(queue, 'music.channelEmpty'));
   player.events.on('playerError', (queue, error) => {
     logger.error(queue.guild, 'music', 'playerError:', error);
-    say(queue, `⚠️ Lỗi khi phát bài: ${error.message}`);
+    say(queue, 'music.playerError', { error: error.message });
   });
   player.events.on('error', (queue, error) => logger.error(queue.guild, 'music', 'error:', error));
 

@@ -33,7 +33,7 @@ Source code comments are in Vietnamese; this README and commit messages are in E
 
 **Moderation commands:** `/timeout` `/untimeout` `/clear`
 
-**Other:** `/invite` (invite link with the minimum required permissions), per-server log files.
+**Other:** `/invite` (invite link with the minimum required permissions), `/stats` (uptime, RAM, ping, server and music session counts), per-server log files.
 
 ## Per-server setup
 

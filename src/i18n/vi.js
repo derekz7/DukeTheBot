@@ -33,6 +33,7 @@ module.exports = {
   'cmd.clear.amount': 'Số tin (1-100)',
   'cmd.clear.user': 'Chỉ xoá tin của người này',
   'cmd.invite': 'Lấy link mời bot vào server khác',
+  'cmd.stats': 'Xem tình trạng bot: thời gian chạy, RAM, ping, số server',
   'cmd.setup': 'Cấu hình bot cho server này',
   'cmd.setup.spamcatch': 'Bật/cấu hình Spam Catch: kênh bẫy + ticket gỡ timeout',
   'cmd.setup.spamcatch.channel': 'Kênh bẫy (ai gửi tin vào đây sẽ bị timeout)',
@@ -227,4 +228,17 @@ module.exports = {
     '4. Nghe nhạc: vào kênh voice và gõ `/play`.',
   ].join('\n'),
   'invite.button': 'Mời bot',
+
+  // ===== /stats =====
+  'stats.title': (p) => `📊 Tình trạng ${p.name}`,
+  'stats.uptime': '⏱️ Đã chạy',
+  'stats.ping': '📶 Ping',
+  'stats.servers': '🏠 Server',
+  'stats.memory': '💾 RAM',
+  'stats.memoryValue': (p) => `${p.rss}
+(heap ${p.heap})`,
+  'stats.music': '🎵 Phiên nhạc',
+  'stats.musicValue': (p) => `${p.active} đang mở
+${p.playing} đang phát`,
+  'stats.versions': '🧩 Phiên bản',
 };

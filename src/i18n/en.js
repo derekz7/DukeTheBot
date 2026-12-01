@@ -35,6 +35,7 @@ module.exports = {
   'cmd.clear.amount': 'Number of messages (1-100)',
   'cmd.clear.user': "Only delete this user's messages",
   'cmd.invite': 'Get a link to invite the bot to another server',
+  'cmd.stats': 'Show bot status: uptime, RAM, ping, server count',
   'cmd.setup': 'Configure the bot for this server',
   'cmd.setup.spamcatch': 'Enable/configure Spam Catch: honeypot channel + timeout appeal tickets',
   'cmd.setup.spamcatch.channel': 'Honeypot channel (anyone posting here gets timed out)',
@@ -229,4 +230,17 @@ module.exports = {
     '4. Music: join a voice channel and run `/play`.',
   ].join('\n'),
   'invite.button': 'Invite bot',
+
+  // ===== /stats =====
+  'stats.title': (p) => `📊 ${p.name} status`,
+  'stats.uptime': '⏱️ Uptime',
+  'stats.ping': '📶 Ping',
+  'stats.servers': '🏠 Servers',
+  'stats.memory': '💾 RAM',
+  'stats.memoryValue': (p) => `${p.rss}
+(heap ${p.heap})`,
+  'stats.music': '🎵 Music sessions',
+  'stats.musicValue': (p) => `${p.active} open
+${p.playing} playing`,
+  'stats.versions': '🧩 Versions',
 };

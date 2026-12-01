@@ -4,4 +4,5 @@ module.exports = [
   ...require('./moderation'),
   ...require('./setup'),
   ...require('./invite'),
+  ...require('./stats'),
 ];

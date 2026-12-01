@@ -4,7 +4,7 @@ const config = require('../config');
 const { volumeBar, MAX_VOLUME } = require('../music/controls');
 const { forGuild, describe, choice } = require('../i18n');
 const logger = require('../logger');
-const { searchTracks } = require('../music/player');
+const { searchTracks, keepOnlyVolume } = require('../music/player');
 
 const getQueue = (interaction) => useMainPlayer().nodes.get(interaction.guildId);
 
@@ -61,11 +61,9 @@ module.exports = [
             leaveOnEnd: true,
             leaveOnEndCooldown: 120_000,
             selfDeaf: true,
-            // Tắt các bộ xử lý DSP không dùng tới (chạy bằng JS, tốn CPU -> dễ rè/giật)
+            // Chỉ giữ bộ chỉnh âm lượng trong chuỗi DSP (xem keepOnlyVolume trong music/player.js)
             disableEqualizer: true,
-            disableBiquad: true,
-            disableFilterer: true,
-            disableResampler: true,
+            onAfterCreateStream: keepOnlyVolume,
             // Đệm nhiều hơn để mạng chập chờn không gây đứt tiếng
             bufferingTimeout: 5000,
           },

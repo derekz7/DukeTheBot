@@ -1,4 +1,4 @@
-const { Player } = require('discord-player');
+const { Player, StreamType } = require('discord-player');
 const { DefaultExtractors } = require('@discord-player/extractor');
 const { controlRow } = require('./controls');
 const logger = require('../logger');
@@ -73,6 +73,17 @@ async function initPlayer(client) {
   return player;
 }
 
+// Chuỗi xử lý âm thanh (DSP) của discord-player: muốn chỉnh được âm lượng thì phải bật chuỗi này
+// (disableFilterer: true tắt luôn bộ volume -> volume luôn báo 100, setVolume không có tác dụng).
+// Nhưng khi bật, thư viện tự tạo thêm reverb/compressor/biquad/resampler/seeker (các option disableX bị bỏ qua
+// nếu không truyền preset) và reverb mặc định làm đổi tiếng. Hook này tắt hết, chỉ giữ volume -> tiếng y như gốc.
+const UNUSED_DSP = ['resampler', 'equalizer', 'filters', 'biquad', 'compressor', 'reverb', 'seeker'];
+async function keepOnlyVolume(stream, queue) {
+  const dsp = queue.dispatcher?.dsp;
+  for (const k of UNUSED_DSP) if (dsp?.[k]) dsp[k].disabled = true;
+  return { stream, type: StreamType.Raw };
+}
+
 // Nguồn thử lần lượt khi tìm bằng chữ mà nguồn ưu tiên (YouTube) không ra bài nào.
 // discord-player chỉ hỏi 1 nguồn cho mỗi lượt tìm, không tự chuyển nguồn khi kết quả rỗng.
 const SEARCH_FALLBACK = ['com.discord-player.spotifyextractor', 'com.discord-player.soundcloudextractor'];
@@ -92,4 +103,4 @@ async function searchTracks(player, query, requestedBy) {
   return result;
 }
 
-module.exports = { initPlayer, searchTracks };
+module.exports = { initPlayer, searchTracks, keepOnlyVolume };

@@ -62,6 +62,7 @@ module.exports = {
   'music.busyElsewhere': '❌ Bot đang phát ở kênh voice khác.',
   'music.playlistAdded': (p) => `📃 Đã thêm playlist **${p.title}** (${p.count} bài)`,
   'music.found': (p) => `🔎 Đã tìm thấy: **${p.title}**`,
+  'music.noResults': (p) => `🔎 Không tìm thấy bài nào cho **${p.query}** (đã thử YouTube, Spotify, SoundCloud).`,
   'music.playFailed': (p) => `❌ Không phát được: ${p.error}`,
   'music.skipped': (p) => `⏭️ Đã bỏ qua **${p.title}**`,
   'music.stopped': '⏹️ Đã dừng phát nhạc.',

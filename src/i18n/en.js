@@ -64,6 +64,7 @@ module.exports = {
   'music.busyElsewhere': "❌ I'm already playing in another voice channel.",
   'music.playlistAdded': (p) => `📃 Added playlist **${p.title}** (${plural(p.count, 'song')})`,
   'music.found': (p) => `🔎 Found: **${p.title}**`,
+  'music.noResults': (p) => `🔎 No results for **${p.query}** (tried YouTube, Spotify, SoundCloud).`,
   'music.playFailed': (p) => `❌ Couldn't play: ${p.error}`,
   'music.skipped': (p) => `⏭️ Skipped **${p.title}**`,
   'music.stopped': '⏹️ Stopped playback.',

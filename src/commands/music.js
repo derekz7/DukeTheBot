@@ -4,6 +4,7 @@ const config = require('../config');
 const { volumeBar, MAX_VOLUME } = require('../music/controls');
 const { forGuild, describe, choice } = require('../i18n');
 const logger = require('../logger');
+const { searchTracks } = require('../music/player');
 
 const getQueue = (interaction) => useMainPlayer().nodes.get(interaction.guildId);
 
@@ -47,7 +48,10 @@ module.exports = [
       await interaction.deferReply();
       const query = interaction.options.getString('query', true);
       try {
-        const { track, searchResult } = await useMainPlayer().play(vc, query, {
+        const player = useMainPlayer();
+        const found = await searchTracks(player, query, interaction.user);
+        if (!found.hasTracks()) return interaction.editReply(tr('music.noResults', { query }));
+        const { track, searchResult } = await player.play(vc, found, {
           requestedBy: interaction.user,
           nodeOptions: {
             metadata: { channel: interaction.channel },

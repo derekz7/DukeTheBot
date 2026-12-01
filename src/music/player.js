@@ -14,10 +14,17 @@ async function initPlayer(client) {
   try {
     const yt = require('discord-player-youtubei');
     // v3 đổi tên YoutubeiExtractor -> YoutubeExtractor
-    await player.extractors.register(yt.YoutubeExtractor ?? yt.YoutubeiExtractor, {});
+    const ext = await player.extractors.register(yt.YoutubeExtractor ?? yt.YoutubeiExtractor, {});
+    if (ext) ext.priority = 3;
   } catch (e) {
     logger.warn(null, 'music', 'Không load được YouTube extractor:', e.message);
   }
+
+  // Thứ tự ưu tiên khi tìm bằng chữ và khi lấy luồng dự phòng (bài phát lỗi -> thử nguồn kế tiếp):
+  // YouTube (3) -> Spotify (2, tự chuyển sang YouTube/SoundCloud để phát) -> SoundCloud và các nguồn khác (1).
+  // Mặc định mọi nguồn cùng priority 1 nên SoundCloud (nạp trước) luôn thắng -> hay ra bản reupload/slowed.
+  const spotify = player.extractors.get('com.discord-player.spotifyextractor');
+  if (spotify) spotify.priority = 2;
 
   // Gửi tin vào kênh text đã gọi /play, dịch theo ngôn ngữ server
   const say = (queue, key, params) => queue.metadata?.channel?.send(forGuild(queue.guild)(key, params)).catch(() => {});
@@ -66,4 +73,23 @@ async function initPlayer(client) {
   return player;
 }
 
-module.exports = { initPlayer };
+// Nguồn thử lần lượt khi tìm bằng chữ mà nguồn ưu tiên (YouTube) không ra bài nào.
+// discord-player chỉ hỏi 1 nguồn cho mỗi lượt tìm, không tự chuyển nguồn khi kết quả rỗng.
+const SEARCH_FALLBACK = ['com.discord-player.spotifyextractor', 'com.discord-player.soundcloudextractor'];
+
+/** Tìm bài: theo thứ tự ưu tiên (YouTube trước), rỗng thì thử Spotify rồi SoundCloud. */
+async function searchTracks(player, query, requestedBy) {
+  let result = await player.search(query, { requestedBy });
+  if (result.hasTracks() || /^https?:\/\//i.test(query)) return result; // link thì không đổi nguồn
+  for (const id of SEARCH_FALLBACK) {
+    if (!player.extractors.get(id)) continue;
+    const alt = await player.search(query, { requestedBy, searchEngine: `ext:${id}` }).catch(() => null);
+    if (alt?.hasTracks()) {
+      logger.info(null, 'music', `Không tìm thấy "${query}" ở nguồn ưu tiên, dùng ${id}`);
+      return alt;
+    }
+  }
+  return result;
+}
+
+module.exports = { initPlayer, searchTracks };

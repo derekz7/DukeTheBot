@@ -7,4 +7,5 @@ module.exports = [
   ...require('./stats'),
   ...require('./help'),
   ...require('./valorant'),
+  ...require('./extension'),
 ];

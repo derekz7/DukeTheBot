@@ -36,6 +36,7 @@ module.exports = {
   'cmd.clear.amount': 'Number of messages (1-100)',
   'cmd.clear.user': "Only delete this user's messages",
   'cmd.invite': 'Get a link to invite the bot to another server',
+  'cmd.extension': 'Info and download link for the DF Auto Redeem extension (Delta Force gift codes)',
   'cmd.stats': 'Show bot status: uptime, RAM, ping, server count',
   'cmd.help': "List the bot's commands and features",
   'cmd.valorant': 'Look up a Valorant account: rank, recent match K/D/A',
@@ -264,6 +265,21 @@ module.exports = {
     '4. Music: join a voice channel and run `/play`.',
   ].join('\n'),
   'invite.button': 'Invite bot',
+
+  // ===== /extension =====
+  'ext.title': '🧩 DF Auto Redeem',
+  'ext.body': [
+    'A browser extension that redeems a whole list of **Delta Force** gift codes one by one on [redeem.df.garena.sg](https://redeem.df.garena.sg/vi/cdkgarena.html). Works on Chrome, Edge, Cốc Cốc and Brave.',
+    '',
+    '**Install:**',
+    "1. Press **Download** below and unzip into a folder you'll keep (don't delete it after installing).",
+    '2. Open `chrome://extensions` (Edge: `edge://extensions`) and turn on **Developer mode**.',
+    '3. Press **Load unpacked** and pick exactly the folder you just unzipped.',
+    '4. Open the redeem page, log in, click the extension icon and paste your codes.',
+    '',
+    'Update: download the zip again, unzip over the old folder, press ↻ in `chrome://extensions`.',
+  ].join('\n'),
+  'ext.download': 'Download',
 
   // ===== /stats =====
   'stats.title': (p) => `📊 ${p.name} status`,

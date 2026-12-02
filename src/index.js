@@ -6,7 +6,6 @@ const antispam = require('./moderation/antispam');
 const tickets = require('./moderation/tickets');
 const musicControls = require('./music/controls');
 const { ensurePanels } = require('./moderation/panel');
-const guildConfig = require('./guildConfig');
 const logger = require('./logger');
 const { forGuild } = require('./i18n');
 
@@ -33,12 +32,7 @@ client.commands = new Collection(commands.map((c) => [c.data.name, c]));
 client.once(Events.ClientReady, async (c) => {
   await initPlayer(c);
   logger.info(null, 'bot', `✅ Đã đăng nhập: ${c.user.tag} — ${c.guilds.cache.size} server`);
-  for (const g of c.guilds.cache.values()) logger.info(g, 'bot', `Bot online (${g.memberCount} thành viên)`);
-  logger.info(null, 'bot', `Log được ghi tại: ${logger.LOG_DIR}`);
   await ensurePanels(c);
-  for (const g of c.guilds.cache.values()) {
-    if (!guildConfig.get(g.id).enabled) logger.info(g, 'bot', 'Spam Catch chưa bật — dùng /setup spamcatch để cấu hình');
-  }
 });
 
 client.on(Events.GuildCreate, (g) => logger.info(g, 'bot', `Bot được thêm vào server (${g.memberCount} thành viên)`));
@@ -52,11 +46,14 @@ client.on(Events.InteractionCreate, async (interaction) => {
   try {
     if (interaction.isChatInputCommand()) {
       const cmd = client.commands.get(interaction.commandName);
-      logger.info(interaction.guild, 'command', `${interaction.user.tag} (${interaction.user.id}) dùng ${interaction.toString()}`);
+      // Chỉ ghi lệnh quản trị (có giới hạn quyền: /timeout, /clear, /setup...); lệnh nhạc/tra cứu không cần
+      if (cmd?.data.default_member_permissions) {
+        logger.info(interaction.guild, 'command', `${interaction.user.tag} (${interaction.user.id}) dùng ${interaction.toString()}`);
+      }
       if (cmd) await cmd.execute(interaction);
       return;
     }
-    if (interaction.isButton() && interaction.customId.startsWith('music:')) {
+    if ((interaction.isButton() || interaction.isStringSelectMenu()) && interaction.customId.startsWith('music:')) {
       await musicControls.handleControl(interaction);
       return;
     }

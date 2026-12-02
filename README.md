@@ -20,7 +20,7 @@ Code comments are in Vietnamese. This README and the commit messages are in Engl
 
 ### Music
 
-Commands: `/play` `/skip` `/stop` `/pause` `/resume` `/queue` `/nowplaying` `/volume` `/loop` `/shuffle`
+Commands: `/play` `/skip` `/stop` `/pause` `/resume` `/queue` `/nowplaying` `/volume` `/loop` `/shuffle` `/clearqueue`
 
 The bot plays from YouTube, SoundCloud, Spotify (metadata only, the audio comes from another source) and direct URLs. Every "now playing" message has buttons for volume down/up, pause/resume, skip and stop.
 
@@ -35,6 +35,12 @@ The timed-out user gets a DM with an "Open ticket" button. They fill in a short 
 Appeals go through DMs because a timed-out member can't send messages or press buttons inside the server, but can still talk to the bot in DMs. If the user has DMs blocked, the log says so and an admin can run `/untimeout` by hand.
 
 There is also an optional rate-based anti-spam: too many messages in a short window, or the same message repeated, gets the same timeout. Members with the configured admin role or the Moderate Members permission are exempt from both.
+
+### Valorant lookup
+
+`/valorant riotid:Name#Tag [region]` shows a player's current and peak rank, account level, and their last 5 ranked matches (agent, map, score, K/D/A) with average K/D, headshot % and win count. Region defaults to the account's own region.
+
+Data comes from the unofficial [HenrikDev API](https://docs.henrikdev.xyz), because Riot's official Valorant API requires an approved production key and player opt-in. Put a free HenrikDev key in `VALORANT_API_KEY` in `.env`; without it the command replies that it isn't configured.
 
 ### Other commands
 

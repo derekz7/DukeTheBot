@@ -24,6 +24,9 @@ module.exports = {
     duplicateLimit: num(process.env.ANTISPAM_DUPLICATE_LIMIT, 4),
   },
 
+  // Key API HenrikDev cho /valorant (https://docs.henrikdev.xyz)
+  valorantApiKey: str(process.env.VALORANT_API_KEY),
+
   defaultVolume: Math.min(num(process.env.DEFAULT_VOLUME, 40), 100),
 
   // Ngôn ngữ mặc định cho server chưa chọn (/setup language): 'vi' hoặc 'en'

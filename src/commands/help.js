@@ -4,7 +4,7 @@ const { forGuild, describe } = require('../i18n');
 // Nhóm lệnh hiển thị trong /help. Mô tả lấy từ key i18n 'cmd.<lệnh>' (subcommand: 'cmd.<lệnh>.<sub>').
 // Lệnh mới chưa xếp nhóm sẽ tự rơi vào nhóm "Khác".
 const GROUPS = [
-  ['help.music', ['play', 'skip', 'stop', 'pause', 'resume', 'queue', 'nowplaying', 'volume', 'loop', 'shuffle']],
+  ['help.music', ['play', 'skip', 'stop', 'pause', 'resume', 'queue', 'nowplaying', 'volume', 'loop', 'shuffle', 'clearqueue']],
   ['help.moderation', ['timeout', 'untimeout', 'clear']],
   ['help.admin', ['setup spamcatch', 'setup antispam', 'setup language', 'setup view', 'setup disable']],
 ];

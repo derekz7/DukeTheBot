@@ -6,4 +6,5 @@ module.exports = [
   ...require('./invite'),
   ...require('./stats'),
   ...require('./help'),
+  ...require('./valorant'),
 ];

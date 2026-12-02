@@ -34,6 +34,7 @@ module.exports = {
   'cmd.clear.amount': 'Số tin (1-100)',
   'cmd.clear.user': 'Chỉ xoá tin của người này',
   'cmd.invite': 'Lấy link mời bot vào server khác',
+  'cmd.extension': 'Thông tin và link tải extension DF Auto Redeem (đổi gift code Delta Force)',
   'cmd.stats': 'Xem tình trạng bot: thời gian chạy, RAM, ping, số server',
   'cmd.help': 'Xem danh sách lệnh và chức năng của bot',
   'cmd.valorant': 'Tra cứu tài khoản Valorant: rank, K/D/A các trận gần đây',
@@ -262,6 +263,21 @@ module.exports = {
     '4. Nghe nhạc: vào kênh voice và gõ `/play`.',
   ].join('\n'),
   'invite.button': 'Mời bot',
+
+  // ===== /extension =====
+  'ext.title': '🧩 DF Auto Redeem',
+  'ext.body': [
+    'Extension tự động đổi lần lượt cả danh sách gift code **Delta Force** trên trang [redeem.df.garena.sg](https://redeem.df.garena.sg/vi/cdkgarena.html). Dùng được trên Chrome, Edge, Cốc Cốc, Brave.',
+    '',
+    '**Cài đặt:**',
+    '1. Bấm **Tải về** bên dưới, giải nén vào một thư mục giữ lâu dài (đừng xoá sau khi cài).',
+    '2. Mở `chrome://extensions` (Edge: `edge://extensions`), bật **Developer mode**.',
+    '3. Bấm **Load unpacked**, chọn đúng thư mục vừa giải nén.',
+    '4. Mở trang đổi code, đăng nhập, bấm biểu tượng extension rồi dán danh sách code.',
+    '',
+    'Cập nhật: tải lại file zip, giải nén đè vào thư mục cũ, bấm ↻ trong `chrome://extensions`.',
+  ].join('\n'),
+  'ext.download': 'Tải về',
 
   // ===== /stats =====
   'stats.title': (p) => `📊 Tình trạng ${p.name}`,

@@ -15,6 +15,11 @@ module.exports = {
   // ===== Slash command descriptions (shown by Discord in each user's client language) =====
   'cmd.play': 'Play music from a song name or link (YouTube, SoundCloud, Spotify...)',
   'cmd.play.query': 'Song name or link',
+  'cmd.speak': 'Read your text aloud in the voice channel (for people without a mic)',
+  'cmd.speak.text': 'Text to read (up to 300 characters)',
+  'cmd.speak.voice': 'Voice',
+  'cmd.speak.voice.male': 'Male',
+  'cmd.speak.voice.female': 'Female',
   'cmd.skip': 'Skip the current song',
   'cmd.stop': 'Stop playback and leave the voice channel',
   'cmd.pause': 'Pause',
@@ -36,6 +41,7 @@ module.exports = {
   'cmd.clear.user': "Only delete this user's messages",
   'cmd.invite': 'Get a link to invite the bot to another server',
   'cmd.stats': 'Show bot status: uptime, RAM, ping, server count',
+  'cmd.help': "List the bot's commands and features",
   'cmd.setup': 'Configure the bot for this server',
   'cmd.setup.spamcatch': 'Enable/configure Spam Catch: honeypot channel + timeout appeal tickets',
   'cmd.setup.spamcatch.channel': 'Honeypot channel (anyone posting here gets timed out)',
@@ -89,6 +95,19 @@ module.exports = {
   'music.queueFinished': '✅ Finished the queue.',
   'music.channelEmpty': '👋 Everyone left the channel, so I left too.',
   'music.playerError': (p) => `⚠️ Error while playing: ${p.error}`,
+
+  'speak.musicPlaying': "❌ Can't use /speak while I'm playing music.",
+  'speak.busyElsewhere': (p) => `❌ I'm already speaking in ${p.channel}.`,
+  'speak.queued': '🗣️ Queued to be read aloud.',
+  'speak.failed': (p) => `❌ Couldn't generate speech: ${p.error}`,
+
+  'help.title': (p) => `📖 ${p.name} help`,
+  'help.description': 'Type `/` and pick a command. Moderation commands only show for members with permission.',
+  'help.music': '🎵 Music',
+  'help.voice': '🗣️ Text to speech (for people without a mic)',
+  'help.moderation': '🛡️ Moderation',
+  'help.admin': '⚙️ Server setup (/setup)',
+  'help.other': '📌 Other',
 
   // ===== Moderation commands =====
   'mod.memberNotFound': '❌ Member not found.',

@@ -1,4 +1,4 @@
-const { Client, Collection, Events, GatewayIntentBits, Partials } = require('discord.js');
+const { ActivityType, Client, Collection, Events, GatewayIntentBits, Partials } = require('discord.js');
 const config = require('./config');
 const commands = require('./commands');
 const { initPlayer } = require('./music/player');
@@ -24,6 +24,8 @@ const client = new Client({
     GatewayIntentBits.DirectMessages, // nhận tương tác nút trong DM
   ],
   partials: [Partials.Channel],
+  // Trạng thái hiển thị dưới tên bot; đặt ở đây để tự gửi lại mỗi lần bot kết nối lại
+  presence: { activities: [{ name: '/help', state: '/help', type: ActivityType.Custom }] },
 });
 
 client.commands = new Collection(commands.map((c) => [c.data.name, c]));

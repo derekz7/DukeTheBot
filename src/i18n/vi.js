@@ -13,6 +13,11 @@ module.exports = {
   // ===== Mô tả slash command (Discord hiển thị theo ngôn ngữ app của người dùng) =====
   'cmd.play': 'Phát nhạc từ tên bài hoặc link (YouTube, SoundCloud, Spotify...)',
   'cmd.play.query': 'Tên bài hoặc link',
+  'cmd.speak': 'Bot đọc to đoạn chữ trong kênh voice (cho người không dùng mic)',
+  'cmd.speak.text': 'Nội dung cần đọc (tối đa 300 ký tự)',
+  'cmd.speak.voice': 'Giọng đọc',
+  'cmd.speak.voice.male': 'Nam',
+  'cmd.speak.voice.female': 'Nữ',
   'cmd.skip': 'Bỏ qua bài hiện tại',
   'cmd.stop': 'Dừng phát và rời kênh voice',
   'cmd.pause': 'Tạm dừng',
@@ -34,6 +39,7 @@ module.exports = {
   'cmd.clear.user': 'Chỉ xoá tin của người này',
   'cmd.invite': 'Lấy link mời bot vào server khác',
   'cmd.stats': 'Xem tình trạng bot: thời gian chạy, RAM, ping, số server',
+  'cmd.help': 'Xem danh sách lệnh và chức năng của bot',
   'cmd.setup': 'Cấu hình bot cho server này',
   'cmd.setup.spamcatch': 'Bật/cấu hình Spam Catch: kênh bẫy + ticket gỡ timeout',
   'cmd.setup.spamcatch.channel': 'Kênh bẫy (ai gửi tin vào đây sẽ bị timeout)',
@@ -87,6 +93,19 @@ module.exports = {
   'music.queueFinished': '✅ Đã phát hết hàng chờ.',
   'music.channelEmpty': '👋 Không còn ai trong kênh, mình rời đi nhé.',
   'music.playerError': (p) => `⚠️ Lỗi khi phát bài: ${p.error}`,
+
+  'speak.musicPlaying': '❌ Không thể dùng /speak vì bot đang phát nhạc.',
+  'speak.busyElsewhere': (p) => `❌ Bot đang đọc ở kênh ${p.channel}.`,
+  'speak.queued': '🗣️ Đã xếp hàng đọc.',
+  'speak.failed': (p) => `❌ Không tạo được giọng nói: ${p.error}`,
+
+  'help.title': (p) => `📖 Hướng dẫn dùng ${p.name}`,
+  'help.description': 'Gõ `/` rồi chọn lệnh. Lệnh quản lý chỉ hiện với người có quyền.',
+  'help.music': '🎵 Nghe nhạc',
+  'help.voice': '🗣️ Đọc chữ (cho người không dùng mic)',
+  'help.moderation': '🛡️ Quản lý thành viên',
+  'help.admin': '⚙️ Cấu hình server (/setup)',
+  'help.other': '📌 Khác',
 
   // ===== Lệnh mod =====
   'mod.memberNotFound': '❌ Không tìm thấy thành viên.',

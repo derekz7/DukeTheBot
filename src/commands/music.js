@@ -5,6 +5,7 @@ const { volumeBar, MAX_VOLUME } = require('../music/controls');
 const { forGuild, describe, choice } = require('../i18n');
 const logger = require('../logger');
 const { searchTracks, keepOnlyVolume } = require('../music/player');
+const tts = require('../music/tts');
 
 const getQueue = (interaction) => useMainPlayer().nodes.get(interaction.guildId);
 
@@ -40,8 +41,10 @@ module.exports = [
       const vc = interaction.member.voice.channel;
       if (!vc) return interaction.reply({ content: tr('music.joinVoice'), ephemeral: true });
 
+      // Bot đang ở kênh vì /speak -> nhường cho nhạc (dừng đọc, rời kênh)
+      const wasSpeaking = tts.stop(interaction.guildId);
       const me = interaction.guild.members.me;
-      if (me.voice.channelId && me.voice.channelId !== vc.id) {
+      if (!wasSpeaking && me.voice.channelId && me.voice.channelId !== vc.id) {
         return interaction.reply({ content: tr('music.busyElsewhere'), ephemeral: true });
       }
 

@@ -5,4 +5,6 @@ module.exports = [
   ...require('./setup'),
   ...require('./invite'),
   ...require('./stats'),
+  ...require('./speak'),
+  ...require('./help'),
 ];

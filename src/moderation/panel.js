@@ -51,7 +51,6 @@ async function ensureGuildPanel(guild) {
     if (existing) {
       await existing.edit(payload);
       if (existing.id !== cfg.panelMessageId) guildConfig.update(guild.id, { panelMessageId: existing.id });
-      logger.info(guild, 'panel', `Đã cập nhật bảng thông báo trong #${channel.name}`);
     } else {
       const msg = await channel.send(payload);
       await msg.pin().catch(() => {});

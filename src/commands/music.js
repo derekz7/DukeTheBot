@@ -1,7 +1,7 @@
 const { SlashCommandBuilder, EmbedBuilder, Colors } = require('discord.js');
 const { useMainPlayer, QueueRepeatMode } = require('discord-player');
 const config = require('../config');
-const { volumeBar, MAX_VOLUME } = require('../music/controls');
+const { queuePage, volumeBar, MAX_VOLUME } = require('../music/controls');
 const { forGuild, describe, choice } = require('../i18n');
 const logger = require('../logger');
 const { searchTracks, keepOnlyVolume } = require('../music/player');
@@ -125,14 +125,7 @@ module.exports = [
       const tr = forGuild(interaction.guild);
       const queue = getQueue(interaction);
       if (!queue?.currentTrack) return interaction.reply({ content: tr('music.queueEmpty'), ephemeral: true });
-      const tracks = queue.tracks.toArray();
-      const lines = tracks.slice(0, 10).map((t, i) => `**${i + 1}.** ${t.title} — \`${t.duration}\``);
-      if (tracks.length > 10) lines.push(tr('music.queueMore', { count: tracks.length - 10 }));
-      const embed = new EmbedBuilder()
-        .setColor(Colors.Blurple)
-        .setTitle(tr('music.queueTitle'))
-        .setDescription(`${tr('music.queueNow', { title: queue.currentTrack.title })}\n\n${lines.join('\n') || tr('music.queueNoNext')}`);
-      return interaction.reply({ embeds: [embed] });
+      return interaction.reply(queuePage(queue, tr));
     },
   },
   {
@@ -192,6 +185,17 @@ module.exports = [
       if (!queue) return;
       queue.tracks.shuffle();
       return interaction.reply(tr('music.shuffled'));
+    },
+  },
+  {
+    data: describe(new SlashCommandBuilder().setName('clearqueue'), 'cmd.clearqueue'),
+    async execute(interaction) {
+      const tr = forGuild(interaction.guild);
+      const queue = requireQueue(interaction, tr);
+      if (!queue) return;
+      const count = queue.tracks.size;
+      queue.tracks.clear(); // chỉ xoá bài đang chờ, bài đang phát vẫn tiếp tục
+      return interaction.reply(tr('music.queueCleared', { count }));
     },
   },
 ];

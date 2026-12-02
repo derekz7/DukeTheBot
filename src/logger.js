@@ -48,7 +48,7 @@ function write(level, guild, tag, args) {
   }
 }
 
-/** Xoá file log cũ hơn RETENTION_DAYS ngày. */
+/** Xoá file log cũ hơn RETENTION_DAYS ngày (cả file service-*.log của NSSM nằm ngay trong logs/). */
 function cleanup() {
   const cutoff = Date.now() - RETENTION_DAYS * 86_400_000;
   let dirs = [];
@@ -57,8 +57,7 @@ function cleanup() {
   } catch {
     return;
   }
-  for (const d of dirs) {
-    const dir = path.join(LOG_DIR, d.name);
+  for (const dir of [LOG_DIR, ...dirs.map((d) => path.join(LOG_DIR, d.name))]) {
     for (const f of fs.readdirSync(dir)) {
       if (!f.endsWith('.log')) continue;
       const file = path.join(dir, f);

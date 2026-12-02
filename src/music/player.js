@@ -1,5 +1,5 @@
 const { Colors, EmbedBuilder } = require('discord.js');
-const { Player, StreamType, Util } = require('discord-player');
+const { Player, Playlist, QueryType, SearchResult, StreamType, Track, Util } = require('discord-player');
 const { DefaultExtractors } = require('@discord-player/extractor');
 const { controlRow } = require('./controls');
 const logger = require('../logger');
@@ -32,7 +32,6 @@ async function initPlayer(client) {
 
   player.events.on('playerStart', async (queue, track) => {
     await fillYoutubeInfo(player, track);
-    logger.info(queue.guild, 'music', `Phát: ${track.title} — ${track.author} (${track.url}) | yêu cầu bởi ${track.requestedBy?.tag ?? '?'}`);
     // Gỡ nút khỏi tin "Đang phát" cũ để chỉ còn 1 bảng điều khiển
     const old = queue.metadata?.nowPlayingMessage;
     if (old) old.edit({ components: [] }).catch(() => {});
@@ -76,7 +75,7 @@ async function fillYoutubeInfo(player, track) {
   if (track.source !== 'youtube' || (track.author && track.duration)) return;
   try {
     const id = new URL(track.url).searchParams.get('v');
-    const tube = player.extractors.get('com.retrouser955.discord-player.discord-player-youtubei')?.innertube;
+    const tube = player.extractors.get(YT_EXT_ID)?.innertube;
     if (!id || !tube) return;
     const { basic_info: info } = await tube.getBasicInfo(id);
     if (!track.author && info.author) track.author = info.author;
@@ -141,21 +140,76 @@ async function keepOnlyVolume(stream, queue) {
 // discord-player chỉ hỏi 1 nguồn cho mỗi lượt tìm, không tự chuyển nguồn khi kết quả rỗng.
 const SEARCH_FALLBACK = ['com.discord-player.spotifyextractor', 'com.discord-player.soundcloudextractor'];
 
-// Link Mix/Radio của YouTube (watch?v=X&list=RD...): discord-player-youtubei bỏ qua mọi bài trong Mix
-// (dạng PlaylistPanelVideo) nên ra playlist 0 bài -> phát riêng video trong link.
-async function youtubeVideoOnly(player, query, requestedBy) {
-  let id;
+const YT_EXT_ID = 'com.retrouser955.discord-player.discord-player-youtubei';
+
+// Link playlist YouTube mà discord-player-youtubei trả 0 bài:
+// - youtube.com/playlist?list=... (và music./m.youtube.com): bị regex của thư viện từ chối -> gọi thẳng handle() của extractor.
+// - Mix/Radio (watch?v=X&list=RD...): thư viện bỏ qua mọi bài trong Mix (dạng PlaylistPanelVideo) -> tự lấy danh sách Mix.
+// Không được thì phát riêng video trong link.
+async function youtubeList(player, query, requestedBy) {
+  let id, list;
   try {
     const url = new URL(query);
-    if (!/(^|\.)youtube\.com$/i.test(url.hostname) || !url.searchParams.has('list')) return null;
+    if (!/(^|\.)youtube\.com$/i.test(url.hostname)) return null;
     id = url.searchParams.get('v');
+    list = url.searchParams.get('list');
   } catch {
     return null;
   }
+  if (!list) return null;
+  const ext = player.extractors.get(YT_EXT_ID);
+  if (!ext) return null;
+
+  if (!list.startsWith('RD')) {
+    try {
+      const res = await ext.handle(`https://www.youtube.com/playlist?list=${list}`, { type: QueryType.YOUTUBE_PLAYLIST, requestedBy });
+      if (res.tracks.length) {
+        return new SearchResult(player, { query, queryType: QueryType.YOUTUBE_PLAYLIST, playlist: res.playlist, tracks: res.tracks, extractor: ext, requestedBy });
+      }
+    } catch (e) {
+      logger.warn(null, 'music', `Không lấy được playlist ${list}: ${e.message}`);
+    }
+  }
   if (!id) return null;
+
+  try {
+    const { YTNodes } = require('youtubei.js'); // phụ thuộc của discord-player-youtubei
+    const info = await ext.innertube.getInfo(new YTNodes.NavigationEndpoint({ watchEndpoint: { videoId: id, playlistId: list } }));
+    const vids = (info.playlist?.contents ?? []).filter((n) => n.is(YTNodes.PlaylistPanelVideo));
+    if (vids.length) {
+      const playlist = new Playlist(player, {
+        title: info.playlist.title ?? 'YouTube Mix',
+        thumbnail: vids[0].thumbnail?.[0]?.url,
+        description: '',
+        author: { name: info.playlist.author?.toString() ?? 'YouTube', url: '' },
+        tracks: [],
+        id: list,
+        url: query,
+        type: 'playlist',
+        source: 'youtube',
+      });
+      playlist.tracks = vids.map(
+        (v) =>
+          new Track(player, {
+            title: v.title.toString(),
+            url: `https://www.youtube.com/watch?v=${v.video_id}`,
+            duration: Util.buildTimeCode(Util.parseMS((v.duration?.seconds ?? 0) * 1000)),
+            thumbnail: v.thumbnail?.[0]?.url,
+            author: v.author,
+            requestedBy,
+            source: 'youtube',
+            queryType: QueryType.YOUTUBE_VIDEO,
+            playlist,
+          }),
+      );
+      return new SearchResult(player, { query, queryType: QueryType.YOUTUBE_PLAYLIST, playlist, tracks: playlist.tracks, extractor: ext, requestedBy });
+    }
+  } catch (e) {
+    logger.warn(null, 'music', `Không lấy được Mix ${list}: ${e.message}`);
+  }
+
   const alt = await player.search(`https://www.youtube.com/watch?v=${id}`, { requestedBy }).catch(() => null);
   if (!alt?.hasTracks()) return null;
-  logger.info(null, 'music', `Playlist rỗng (có thể là Mix) cho ${query}, chỉ phát video ${id}`);
   return alt;
 }
 
@@ -163,12 +217,11 @@ async function youtubeVideoOnly(player, query, requestedBy) {
 async function searchTracks(player, query, requestedBy) {
   let result = await player.search(query, { requestedBy });
   if (result.hasTracks()) return result;
-  if (/^https?:\/\//i.test(query)) return (await youtubeVideoOnly(player, query, requestedBy)) ?? result; // link thì không đổi nguồn
+  if (/^https?:\/\//i.test(query)) return (await youtubeList(player, query, requestedBy)) ?? result; // link thì không đổi nguồn
   for (const id of SEARCH_FALLBACK) {
     if (!player.extractors.get(id)) continue;
     const alt = await player.search(query, { requestedBy, searchEngine: `ext:${id}` }).catch(() => null);
     if (alt?.hasTracks()) {
-      logger.info(null, 'music', `Không tìm thấy "${query}" ở nguồn ưu tiên, dùng ${id}`);
       return alt;
     }
   }

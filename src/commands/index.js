@@ -8,4 +8,5 @@ module.exports = [
   ...require('./help'),
   ...require('./valorant'),
   ...require('./extension'),
+  ...require('./avatar'),
 ];

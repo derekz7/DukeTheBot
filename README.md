@@ -44,7 +44,7 @@ Data comes from the unofficial [HenrikDev API](https://docs.henrikdev.xyz), beca
 
 ### Other commands
 
-`/timeout`, `/untimeout` and `/clear` are moderation commands. `/invite` gives an invite link with the minimum permissions the bot needs, `/stats` shows uptime, RAM, ping, and server and music session counts, and `/help` lists every command. Each server also gets its own log files.
+`/timeout`, `/untimeout` and `/clear` are moderation commands. `/invite` gives an invite link with the minimum permissions the bot needs, `/stats` shows uptime, RAM, ping, and server and music session counts, `/avatar user:@member` posts that member's avatar at full size (their server avatar if they have one), and `/help` lists every command. Each server also gets its own log files.
 
 ## Per-server setup
 

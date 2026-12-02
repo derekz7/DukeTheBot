@@ -105,3 +105,4 @@ module.exports = [
   },
 ];
 module.exports.handleCopy = handleCopy;
+module.exports.voiceMembers = voiceMembers;

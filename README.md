@@ -50,6 +50,8 @@ Members with Manage Server can run several giveaways at the same time, in any ch
 |---|---|
 | `/giveaway start prize minutes [winners]` | Post a giveaway (up to 14 days, up to 20 winners). Members press 🎉 to join and press it again to leave. The embed and the button show the entrant count live, and the end time counts down in each user's Discord client. |
 | `/giveaway roll giveaway` | Draw a running giveaway right now. The option suggests this server's running giveaways by prize name. |
+| `/giveaway voice [channel] [winners] [seconds]` | Quick draw among everyone in a voice channel (default: the one you are in; bots excluded). After a short countdown (5 s by default, up to 60) the bot posts a wheel-of-names GIF that spins, slows down and stops on the winner, then announces and pings the winner(s). No join button: whoever is in the channel when the countdown ends takes part. |
+| `/giveaway history` | The 10 most recent draws in this server (both kinds): time, prize or voice channel, entrant count and winners. Only visible to you. |
 
 When a giveaway ends, the message spins for 3 seconds, then names the winners and pings them in a reply. Winners are drawn with Node's cryptographic random generator (`crypto.randomInt`) and a Fisher-Yates shuffle, so every entrant has exactly the same chance and nobody wins twice. Running giveaways are saved in `data/giveaways.json` and survive a restart; one that ended while the bot was offline is drawn as soon as it comes back.
 
@@ -65,7 +67,7 @@ Both commands need Manage Server and their replies are only visible to you.
 
 ### Other commands
 
-`/timeout`, `/untimeout` and `/clear` are moderation commands. `/invite` gives an invite link with the minimum permissions the bot needs, `/stats` shows uptime, RAM, ping, and server and music session counts, `/avatar user:@member` posts that member's avatar at full size (their server avatar if they have one), and `/help` lists every command. Each server also gets its own log files.
+`/timeout`, `/untimeout` and `/clear` are moderation commands. `/invite` gives an invite link with the minimum permissions the bot needs, `/stats` shows uptime, RAM, ping, and server and music session counts, `/avatar user:@member` posts that member's avatar at full size (their server avatar if they have one), `/game` posts a Play button for the browser game [Cyber Liquid Tubes](https://cyber-liquid-tubes.onrender.com), and `/help` lists every command. Each server also gets its own log files.
 
 ## Per-server setup
 
@@ -117,6 +119,7 @@ Run `npm install` on the server itself. The native dependencies (ffmpeg, Opus, D
 | `.env` | Bot token, defaults for new servers | No |
 | `data/guilds.json` | Spam Catch config for every server | No |
 | `data/giveaways.json` | Running giveaways and their entrants (removed once drawn) | No |
+| `data/giveaway-history.json` | Finished draws: time, server, channel, prize, host, entrant IDs, winners (ID + name). Entries older than `GIVEAWAY_HISTORY_DAYS` days (30 by default) are deleted automatically (at startup and once a day). | No |
 | `logs/<guildId>/YYYY-MM-DD.log` | Per-server activity log (`_server.txt` holds the server name). Deleted after `LOG_RETENTION_DAYS` days, 30 by default. | No |
 
 ## Notes

@@ -11,4 +11,5 @@ module.exports = [
   ...require('./avatar'),
   ...require('./giveaway'),
   ...require('./members'),
+  ...require('./game'),
 ];

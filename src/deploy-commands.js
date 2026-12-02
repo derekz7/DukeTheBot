@@ -29,7 +29,6 @@ const guildOnly = process.argv.includes('--guild');
 
   if (config.guildId) {
     await rest.put(Routes.applicationGuildCommands(config.clientId, config.guildId), { body: [] });
-    console.log(`🧹 Đã xoá lệnh riêng của server ${config.guildId} để tránh hiện trùng`);
   }
 })().catch((e) => {
   console.error(e);

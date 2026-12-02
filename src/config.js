@@ -27,6 +27,9 @@ module.exports = {
   // Key API HenrikDev cho /valorant (https://docs.henrikdev.xyz)
   valorantApiKey: str(process.env.VALORANT_API_KEY),
 
+  // Days to keep finished giveaways in data/giveaway-history.json
+  giveawayHistoryDays: num(process.env.GIVEAWAY_HISTORY_DAYS, 30),
+
   defaultVolume: Math.min(num(process.env.DEFAULT_VOLUME, 40), 100),
 
   // Ngôn ngữ mặc định cho server chưa chọn (/setup language): 'vi' hoặc 'en'

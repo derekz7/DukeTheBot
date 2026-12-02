@@ -2,10 +2,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomInt } = require('node:crypto');
 const {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, Colors, EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder,
+  ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, ChannelType, Colors, EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder,
 } = require('discord.js');
 const { forGuild, describe } = require('../i18n');
 const logger = require('../logger');
+const config = require('../config');
+const { voiceMembers } = require('./members');
+const { renderWheel, SPIN_MS } = require('../wheel');
 
 // Running giveaways, keyed by message ID, persisted so they survive a restart.
 const FILE = path.resolve(__dirname, '..', '..', 'data', 'giveaways.json');
@@ -20,6 +23,35 @@ function save() {
   fs.writeFileSync(`${FILE}.tmp`, JSON.stringify(store, null, 2));
   fs.renameSync(`${FILE}.tmp`, FILE);
 }
+
+// Finished draws (both kinds), newest last; entries older than GIVEAWAY_HISTORY_DAYS are pruned on every write.
+const HISTORY_FILE = path.resolve(__dirname, '..', '..', 'data', 'giveaway-history.json');
+let history = [];
+try {
+  history = JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8'));
+} catch {
+  history = [];
+}
+
+/** Append one draw and drop expired ones. Winners are stored with their name at draw time. */
+function record(entry) {
+  history.push({ at: Date.now(), ...entry });
+  pruneHistory(true);
+}
+
+/** Drop entries older than GIVEAWAY_HISTORY_DAYS; writes the file only when something changed (or `force`). */
+function pruneHistory(force = false) {
+  const cutoff = Date.now() - config.giveawayHistoryDays * 86_400_000;
+  const kept = history.filter((h) => h.at >= cutoff);
+  if (!force && kept.length === history.length) return;
+  history = kept;
+  fs.mkdirSync(path.dirname(HISTORY_FILE), { recursive: true });
+  fs.writeFileSync(`${HISTORY_FILE}.tmp`, JSON.stringify(history, null, 2));
+  fs.renameSync(`${HISTORY_FILE}.tmp`, HISTORY_FILE);
+}
+// Same schedule as the log cleanup: once at startup, then daily, so expiry doesn't wait for the next draw.
+pruneHistory();
+setInterval(pruneHistory, 86_400_000).unref();
 
 /** Pick `count` distinct entries uniformly: partial Fisher-Yates with a CSPRNG (no modulo bias). */
 function pickWinners(entrants, count) {
@@ -70,10 +102,13 @@ async function end(client, id) {
         await sleep(1000);
       }
     }
-    const winners = pickWinners(g.entrants, g.winners).map((u) => `<@${u}>`);
+    const winnerIds = pickWinners(g.entrants, g.winners);
+    const winners = winnerIds.map((u) => `<@${u}>`);
     const result = winners.length ? tr('giveaway.winners', { list: winners.join(', ') }) : tr('giveaway.noEntrants');
     await msg.edit({ embeds: [embed(tr, g, `${result}\n${tr('giveaway.entrants', { count: g.entrants.length })}`)], components: [joinRow(tr, g, true)] });
     if (winners.length) await msg.reply(tr('giveaway.congrats', { list: winners.join(', '), prize: g.prize }));
+    const named = await Promise.all(winnerIds.map((u) => client.users.fetch(u).then((x) => ({ id: u, name: x.displayName }), () => ({ id: u, name: u }))));
+    record({ kind: 'button', guildId: g.guildId, channelId: g.channelId, prize: g.prize, hostId: g.hostId, entrants: g.entrants, winners: named });
     logger.info(g.guildId, 'giveaway', `Kết thúc "${g.prize}": ${g.entrants.length} người tham gia, thắng: ${winners.join(', ') || 'không ai'}`);
   } catch (e) {
     logger.warn(g.guildId, 'giveaway', `Không kết thúc được giveaway ${id}:`, e.message);
@@ -101,6 +136,62 @@ async function handleJoin(interaction) {
   return interaction.followUp({ content: tr(i === -1 ? 'giveaway.joined' : 'giveaway.left'), ephemeral: true });
 }
 
+/** /giveaway voice: short countdown, then draw among the (non-bot) members of a voice channel. */
+async function voiceRoll(interaction, tr) {
+  const channel = interaction.options.getChannel('channel') ?? interaction.member.voice.channel;
+  if (!channel) return interaction.reply({ content: tr('members.noVoice'), ephemeral: true });
+  const seconds = interaction.options.getInteger('seconds') ?? 5;
+  const count = interaction.options.getInteger('winners') ?? 1;
+  const base = () => new EmbedBuilder().setColor(Colors.Gold).setTitle(tr('giveaway.voiceTitle', { channel: channel.name }));
+
+  const ends = Math.floor(Date.now() / 1000) + seconds;
+  await interaction.reply({ embeds: [base().setDescription(tr('giveaway.voiceCountdown', { ends, winners: count }))] });
+  await sleep(seconds * 1000);
+
+  // Snapshot at draw time, so people who joined during the countdown are included.
+  const members = (await voiceMembers(interaction.guild, channel.id)).filter((m) => !m.user.bot);
+  if (!members.length) return interaction.editReply({ embeds: [base().setDescription(tr('giveaway.noEntrants'))] });
+  const winners = pickWinners(members, count);
+
+  // The draw is already decided above; the wheel GIF is only the animation and stops on the first winner.
+  // One upload instead of repeated edits: Discord plays the GIF smoothly, while edits are rate limited (~1/s).
+  const names = members.map((m) => m.displayName);
+  const gif = await renderWheel(names, members.indexOf(winners[0]));
+  await interaction.editReply({
+    embeds: [base().setDescription(tr('giveaway.spinningWheel', { count: members.length })).setImage('attachment://wheel.gif')],
+    files: [new AttachmentBuilder(gif, { name: 'wheel.gif' })],
+  });
+  await sleep(SPIN_MS + 1500); // + time for clients to download the GIF before the result spoils it
+
+  const list = winners.map((m) => `${m}`).join(', ');
+  record({
+    kind: 'voice', guildId: interaction.guildId, channelId: channel.id, prize: null, hostId: interaction.user.id,
+    entrants: members.map((m) => m.id), winners: winners.map((m) => ({ id: m.id, name: m.displayName })),
+  });
+  return interaction.followUp(`${tr('giveaway.voiceCongrats', { list })}\n${tr('giveaway.entrants', { count: members.length })}`);
+}
+
+/** /giveaway history: this guild's most recent draws (ephemeral). */
+function showHistory(interaction, tr) {
+  const lines = history
+    .filter((h) => h.guildId === interaction.guildId)
+    .slice(-10)
+    .reverse()
+    .map((h, i) => tr('giveaway.historyLine', {
+      n: i + 1,
+      at: Math.floor(h.at / 1000),
+      what: h.kind === 'voice' ? `🔊 <#${h.channelId}>` : `🎁 **${h.prize}**`,
+      count: h.entrants.length,
+      // Mentions render as name pills (names may contain commas) and never ping inside embeds.
+      winners: h.winners.map((w) => `<@${w.id}>`).join(' ') || tr('giveaway.historyNoWinner'),
+    }));
+  const embed = new EmbedBuilder()
+    .setColor(Colors.Gold)
+    .setTitle(tr('giveaway.historyTitle', { days: config.giveawayHistoryDays }))
+    .setDescription(lines.join('\n\n').slice(0, 4000) || tr('giveaway.historyEmpty'));
+  return interaction.reply({ embeds: [embed], ephemeral: true });
+}
+
 module.exports = [
   {
     data: describe(new SlashCommandBuilder().setName('giveaway'), 'cmd.giveaway')
@@ -111,7 +202,12 @@ module.exports = [
         .addIntegerOption((o) => describe(o.setName('minutes'), 'cmd.giveaway.minutes').setMinValue(1).setMaxValue(20160).setRequired(true))
         .addIntegerOption((o) => describe(o.setName('winners'), 'cmd.giveaway.winners').setMinValue(1).setMaxValue(20)))
       .addSubcommand((sc) => describe(sc.setName('roll'), 'cmd.giveaway.roll')
-        .addStringOption((o) => describe(o.setName('giveaway'), 'cmd.giveaway.pick').setAutocomplete(true).setRequired(true))),
+        .addStringOption((o) => describe(o.setName('giveaway'), 'cmd.giveaway.pick').setAutocomplete(true).setRequired(true)))
+      .addSubcommand((sc) => describe(sc.setName('voice'), 'cmd.giveaway.voice')
+        .addChannelOption((o) => describe(o.setName('channel'), 'cmd.members.channel').addChannelTypes(ChannelType.GuildVoice, ChannelType.GuildStageVoice))
+        .addIntegerOption((o) => describe(o.setName('winners'), 'cmd.giveaway.winners').setMinValue(1).setMaxValue(20))
+        .addIntegerOption((o) => describe(o.setName('seconds'), 'cmd.giveaway.seconds').setMinValue(0).setMaxValue(60)))
+      .addSubcommand((sc) => describe(sc.setName('history'), 'cmd.giveaway.history')),
     // Lists this guild's running giveaways for /giveaway roll; value = giveaway message ID.
     async autocomplete(interaction) {
       const q = interaction.options.getFocused().toLowerCase();
@@ -124,6 +220,8 @@ module.exports = [
     },
     async execute(interaction) {
       const tr = forGuild(interaction.guild);
+      if (interaction.options.getSubcommand() === 'voice') return voiceRoll(interaction, tr);
+      if (interaction.options.getSubcommand() === 'history') return showHistory(interaction, tr);
       if (interaction.options.getSubcommand() === 'roll') {
         const id = interaction.options.getString('giveaway', true);
         if (store[id]?.guildId !== interaction.guildId) return interaction.reply({ content: tr('giveaway.notFound'), ephemeral: true });

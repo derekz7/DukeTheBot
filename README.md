@@ -1,6 +1,6 @@
 # DukeTheBot
 
-A Discord bot built with [discord.js](https://discord.js.org) v14 and [discord-player](https://discord-player.js.org). It plays music, reads text aloud in voice channels, and runs Spam Catch, a honeypot anti-spam system with a timeout appeal flow. One bot instance can serve many servers, and each server has its own configuration.
+A Discord bot built with [discord.js](https://discord.js.org) v14 and [discord-player](https://discord-player.js.org). It plays music and runs Spam Catch, a honeypot anti-spam system with a timeout appeal flow. One bot instance can serve many servers, and each server has its own configuration.
 
 ## Display language
 
@@ -23,10 +23,6 @@ Code comments are in Vietnamese. This README and the commit messages are in Engl
 Commands: `/play` `/skip` `/stop` `/pause` `/resume` `/queue` `/nowplaying` `/volume` `/loop` `/shuffle`
 
 The bot plays from YouTube, SoundCloud, Spotify (metadata only, the audio comes from another source) and direct URLs. Every "now playing" message has buttons for volume down/up, pause/resume, skip and stop.
-
-### Text to speech
-
-`/speak text voice` reads up to 300 characters aloud in your voice channel, for people who can't use a mic. You pick a male or female voice each time, and the voice language follows the server's language. It uses Microsoft Edge TTS, so it needs no API key. `/speak` is refused while the server has music queued, and `/play` takes the channel back from it.
 
 ### Spam Catch
 
@@ -56,7 +52,7 @@ Each server's configuration is stored in `data/guilds.json`. Members with Manage
 | `/setup view` | Show the current configuration |
 | `/setup disable` | Turn off Spam Catch and remove the warning panel |
 
-A server that never runs `/setup spamcatch` still gets music, `/speak` and the moderation commands, but nobody is timed out automatically.
+A server that never runs `/setup spamcatch` still gets music and the moderation commands, but nobody is timed out automatically.
 
 ## Installation
 
@@ -100,4 +96,3 @@ Run `npm install` on the server itself. The native dependencies (ffmpeg, Opus, D
 - The violation details shown in a ticket are kept in memory. After a restart, tickets still work but the reason shows as unknown.
 - `@snazzah/davey` must stay on `0.1.x`. Newer versions break Discord's DAVE voice encryption and the bot plays silence.
 - YouTube changes its anti-bot measures often and frequently blocks datacenter and VPS IPs. If YouTube links fail, try `npm update discord-player-youtubei`; SoundCloud still works as a fallback.
-- The Edge TTS service drops roughly one request in five partway through. The bot retries up to three times, so a `/speak` line occasionally takes a moment longer.

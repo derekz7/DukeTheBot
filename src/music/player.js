@@ -1,4 +1,5 @@
-const { Player, StreamType } = require('discord-player');
+const { Colors, EmbedBuilder } = require('discord.js');
+const { Player, StreamType, Util } = require('discord-player');
 const { DefaultExtractors } = require('@discord-player/extractor');
 const { controlRow } = require('./controls');
 const logger = require('../logger');
@@ -30,18 +31,14 @@ async function initPlayer(client) {
   const say = (queue, key, params) => queue.metadata?.channel?.send(forGuild(queue.guild)(key, params)).catch(() => {});
 
   player.events.on('playerStart', async (queue, track) => {
+    await fillYoutubeInfo(player, track);
     logger.info(queue.guild, 'music', `Phát: ${track.title} — ${track.author} (${track.url}) | yêu cầu bởi ${track.requestedBy?.tag ?? '?'}`);
     // Gỡ nút khỏi tin "Đang phát" cũ để chỉ còn 1 bảng điều khiển
     const old = queue.metadata?.nowPlayingMessage;
     if (old) old.edit({ components: [] }).catch(() => {});
     const msg = await queue.metadata?.channel
       ?.send({
-        content: forGuild(queue.guild)('music.nowPlaying', {
-          title: track.title,
-          author: track.author,
-          duration: track.duration,
-          volume: queue.node.volume,
-        }),
+        embeds: [await nowPlayingEmbed(queue, track)],
         components: [controlRow(false)],
       })
       .catch(() => null);
@@ -73,6 +70,62 @@ async function initPlayer(client) {
   return player;
 }
 
+// YouTube đôi khi trả kết quả tìm kiếm dạng LockupView; discord-player-youtubei khi đó bỏ trống author + duration
+// (duration rỗng -> durationMS = NaN, thanh tiến trình /nowplaying hỏng). Hỏi lại YouTube theo ID video để điền.
+async function fillYoutubeInfo(player, track) {
+  if (track.source !== 'youtube' || (track.author && track.duration)) return;
+  try {
+    const id = new URL(track.url).searchParams.get('v');
+    const tube = player.extractors.get('com.retrouser955.discord-player.discord-player-youtubei')?.innertube;
+    if (!id || !tube) return;
+    const { basic_info: info } = await tube.getBasicInfo(id);
+    if (!track.author && info.author) track.author = info.author;
+    if (!track.duration && info.duration) track.duration = Util.buildTimeCode(Util.parseMS(info.duration * 1000));
+  } catch (e) {
+    logger.warn(null, 'music', `Không lấy được tác giả/thời lượng cho ${track.url}: ${e.message}`);
+  }
+}
+
+const isHttp = (url) => typeof url === 'string' && /^https?:\/\//i.test(url);
+
+/** Extractor Spotify chỉ trả ảnh mặc định (twitter_card-default) -> lấy ảnh album thật qua oEmbed. */
+async function spotifyCover(url) {
+  try {
+    const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(3000) });
+    return res.ok ? (await res.json()).thumbnail_url ?? null : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Ảnh bìa của bài (thumbnail YouTube/Spotify/SoundCloud); không có thì dùng avatar bot. */
+async function coverImage(track, client) {
+  let url = track.thumbnail;
+  if (track.source === 'spotify' && isHttp(track.url) && (!isHttp(url) || url.includes('twitter_card-default'))) {
+    url = (await spotifyCover(track.url)) ?? null;
+  }
+  if (!isHttp(url)) return client.user.displayAvatarURL({ size: 512 });
+  // SoundCloud trả ảnh 100x100 (đuôi -large) -> đổi sang bản 500x500 cho rõ
+  return url.replace(/-large(\.\w+)$/, '-t500x500$1');
+}
+
+/** Embed "Đang phát" kèm ảnh bìa. */
+async function nowPlayingEmbed(queue, track) {
+  const tr = forGuild(queue.guild);
+  return new EmbedBuilder()
+    .setColor(Colors.Green)
+    .setAuthor({ name: tr('music.nowPlayingHeader') })
+    .setTitle(track.title.slice(0, 256))
+    .setURL(isHttp(track.url) ? track.url : null)
+    .setImage(await coverImage(track, queue.player.client))
+    .addFields(
+      { name: tr('music.author'), value: track.author || '?', inline: true },
+      { name: tr('music.duration'), value: track.duration ? `\`${track.duration}\`` : '?', inline: true },
+      { name: tr('music.volumeLabel'), value: `${queue.node.volume}%`, inline: true },
+      { name: tr('music.requestedBy'), value: track.requestedBy ? `${track.requestedBy}` : '?', inline: true },
+    );
+}
+
 // Chuỗi xử lý âm thanh (DSP) của discord-player: muốn chỉnh được âm lượng thì phải bật chuỗi này
 // (disableFilterer: true tắt luôn bộ volume -> volume luôn báo 100, setVolume không có tác dụng).
 // Nhưng khi bật, thư viện tự tạo thêm reverb/compressor/biquad/resampler/seeker (các option disableX bị bỏ qua
@@ -88,10 +141,29 @@ async function keepOnlyVolume(stream, queue) {
 // discord-player chỉ hỏi 1 nguồn cho mỗi lượt tìm, không tự chuyển nguồn khi kết quả rỗng.
 const SEARCH_FALLBACK = ['com.discord-player.spotifyextractor', 'com.discord-player.soundcloudextractor'];
 
+// Link Mix/Radio của YouTube (watch?v=X&list=RD...): discord-player-youtubei bỏ qua mọi bài trong Mix
+// (dạng PlaylistPanelVideo) nên ra playlist 0 bài -> phát riêng video trong link.
+async function youtubeVideoOnly(player, query, requestedBy) {
+  let id;
+  try {
+    const url = new URL(query);
+    if (!/(^|\.)youtube\.com$/i.test(url.hostname) || !url.searchParams.has('list')) return null;
+    id = url.searchParams.get('v');
+  } catch {
+    return null;
+  }
+  if (!id) return null;
+  const alt = await player.search(`https://www.youtube.com/watch?v=${id}`, { requestedBy }).catch(() => null);
+  if (!alt?.hasTracks()) return null;
+  logger.info(null, 'music', `Playlist rỗng (có thể là Mix) cho ${query}, chỉ phát video ${id}`);
+  return alt;
+}
+
 /** Tìm bài: theo thứ tự ưu tiên (YouTube trước), rỗng thì thử Spotify rồi SoundCloud. */
 async function searchTracks(player, query, requestedBy) {
   let result = await player.search(query, { requestedBy });
-  if (result.hasTracks() || /^https?:\/\//i.test(query)) return result; // link thì không đổi nguồn
+  if (result.hasTracks()) return result;
+  if (/^https?:\/\//i.test(query)) return (await youtubeVideoOnly(player, query, requestedBy)) ?? result; // link thì không đổi nguồn
   for (const id of SEARCH_FALLBACK) {
     if (!player.extractors.get(id)) continue;
     const alt = await player.search(query, { requestedBy, searchEngine: `ext:${id}` }).catch(() => null);

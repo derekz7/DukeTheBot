@@ -5,7 +5,6 @@ const { forGuild, describe } = require('../i18n');
 // Lệnh mới chưa xếp nhóm sẽ tự rơi vào nhóm "Khác".
 const GROUPS = [
   ['help.music', ['play', 'skip', 'stop', 'pause', 'resume', 'queue', 'nowplaying', 'volume', 'loop', 'shuffle']],
-  ['help.voice', ['speak']],
   ['help.moderation', ['timeout', 'untimeout', 'clear']],
   ['help.admin', ['setup spamcatch', 'setup antispam', 'setup language', 'setup view', 'setup disable']],
 ];

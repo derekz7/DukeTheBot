@@ -5,6 +5,8 @@ const { initPlayer } = require('./music/player');
 const antispam = require('./moderation/antispam');
 const tickets = require('./moderation/tickets');
 const musicControls = require('./music/controls');
+const giveaway = require('./commands/giveaway');
+const members = require('./commands/members');
 const { ensurePanels } = require('./moderation/panel');
 const logger = require('./logger');
 const { forGuild } = require('./i18n');
@@ -33,6 +35,7 @@ client.once(Events.ClientReady, async (c) => {
   await initPlayer(c);
   logger.info(null, 'bot', `✅ Đã đăng nhập: ${c.user.tag} — ${c.guilds.cache.size} server`);
   await ensurePanels(c);
+  giveaway.resume(c);
 });
 
 client.on(Events.GuildCreate, (g) => logger.info(g, 'bot', `Bot được thêm vào server (${g.memberCount} thành viên)`));
@@ -44,6 +47,10 @@ client.on(Events.MessageCreate, (message) => {
 
 client.on(Events.InteractionCreate, async (interaction) => {
   try {
+    if (interaction.isAutocomplete()) {
+      await client.commands.get(interaction.commandName)?.autocomplete?.(interaction);
+      return;
+    }
     if (interaction.isChatInputCommand()) {
       const cmd = client.commands.get(interaction.commandName);
       // Chỉ ghi lệnh quản trị (có giới hạn quyền: /timeout, /clear, /setup...); lệnh nhạc/tra cứu không cần
@@ -55,6 +62,14 @@ client.on(Events.InteractionCreate, async (interaction) => {
     }
     if ((interaction.isButton() || interaction.isStringSelectMenu()) && interaction.customId.startsWith('music:')) {
       await musicControls.handleControl(interaction);
+      return;
+    }
+    if (interaction.isButton() && interaction.customId.startsWith('members:copy:')) {
+      await members.handleCopy(interaction);
+      return;
+    }
+    if (interaction.isButton() && interaction.customId === 'giveaway:join') {
+      await giveaway.handleJoin(interaction);
       return;
     }
     if (interaction.isButton() || interaction.isModalSubmit()) {

@@ -9,4 +9,6 @@ module.exports = [
   ...require('./valorant'),
   ...require('./extension'),
   ...require('./avatar'),
+  ...require('./giveaway'),
+  ...require('./members'),
 ];

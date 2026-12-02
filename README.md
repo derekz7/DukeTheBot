@@ -14,7 +14,7 @@ The bot speaks Vietnamese (the default) or English. Each server picks one with `
 
 New servers start in Vietnamese. Set `DEFAULT_LANGUAGE=en` in `.env` to change that. All strings live in `src/i18n/vi.js` and `src/i18n/en.js`, and both files must have the same keys; the bot prints a warning at startup if they don't.
 
-Code comments are in Vietnamese. This README and the commit messages are in English.
+Code comments, this README and the commit messages are in English (some older comments are still Vietnamese).
 
 ## Features
 
@@ -42,6 +42,27 @@ There is also an optional rate-based anti-spam: too many messages in a short win
 
 Data comes from the unofficial [HenrikDev API](https://docs.henrikdev.xyz), because Riot's official Valorant API requires an approved production key and player opt-in. Put a free HenrikDev key in `VALORANT_API_KEY` in `.env`; without it the command replies that it isn't configured.
 
+### Giveaways
+
+Members with Manage Server can run several giveaways at the same time, in any channels.
+
+| Command | Purpose |
+|---|---|
+| `/giveaway start prize minutes [winners]` | Post a giveaway (up to 14 days, up to 20 winners). Members press 🎉 to join and press it again to leave. The embed and the button show the entrant count live, and the end time counts down in each user's Discord client. |
+| `/giveaway roll giveaway` | Draw a running giveaway right now. The option suggests this server's running giveaways by prize name. |
+
+When a giveaway ends, the message spins for 3 seconds, then names the winners and pings them in a reply. Winners are drawn with Node's cryptographic random generator (`crypto.randomInt`) and a Fisher-Yates shuffle, so every entrant has exactly the same chance and nobody wins twice. Running giveaways are saved in `data/giveaways.json` and survive a restart; one that ended while the bot was offline is drawn as soon as it comes back.
+
+### Member lists
+
+Both commands need Manage Server and their replies are only visible to you.
+
+| Command | Lists |
+|---|---|
+| `/members role role:@role` | Everyone who has that role |
+| `/members voice [channel]` | Everyone currently in a voice or stage channel; defaults to the one you are in |
+ The **📋 Copy list** button returns the list as plain text, one member per line (`Display name (username)` for a role; for a voice channel just the server nickname, or their name if they have none), in a code block or as `members.txt` when it is long. Discord doesn't let bots write to your clipboard, so copy it from there. `/members role` needs **Server Members Intent** turned on in the Developer Portal (see Installation); `/members voice` works without it.
+
 ### Other commands
 
 `/timeout`, `/untimeout` and `/clear` are moderation commands. `/invite` gives an invite link with the minimum permissions the bot needs, `/stats` shows uptime, RAM, ping, and server and music session counts, `/avatar user:@member` posts that member's avatar at full size (their server avatar if they have one), and `/help` lists every command. Each server also gets its own log files.
@@ -62,7 +83,7 @@ A server that never runs `/setup spamcatch` still gets music and the moderation 
 
 ## Installation
 
-1. In the [Discord Developer Portal](https://discord.com/developers/applications), create an application and open its Bot tab. Copy the token and turn on Message Content Intent.
+1. In the [Discord Developer Portal](https://discord.com/developers/applications), create an application and open its Bot tab. Copy the token and, under Privileged Gateway Intents, turn on Message Content Intent and Server Members Intent (the second one is only needed for `/members role`).
 2. Configure and start:
    ```powershell
    copy .env.example .env   # fill in DISCORD_TOKEN and CLIENT_ID
@@ -95,6 +116,7 @@ Run `npm install` on the server itself. The native dependencies (ffmpeg, Opus, D
 |---|---|---|
 | `.env` | Bot token, defaults for new servers | No |
 | `data/guilds.json` | Spam Catch config for every server | No |
+| `data/giveaways.json` | Running giveaways and their entrants (removed once drawn) | No |
 | `logs/<guildId>/YYYY-MM-DD.log` | Per-server activity log (`_server.txt` holds the server name). Deleted after `LOG_RETENTION_DAYS` days, 30 by default. | No |
 
 ## Notes

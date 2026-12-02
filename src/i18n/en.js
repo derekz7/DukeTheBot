@@ -37,6 +37,8 @@ module.exports = {
   'cmd.clear.user': "Only delete this user's messages",
   'cmd.invite': 'Get a link to invite the bot to another server',
   'cmd.extension': 'Info and download link for the DF Auto Redeem extension (Delta Force gift codes)',
+  'cmd.avatar': "Show a member's avatar in full size",
+  'cmd.avatar.user': 'The member whose avatar to show',
   'cmd.stats': 'Show bot status: uptime, RAM, ping, server count',
   'cmd.help': "List the bot's commands and features",
   'cmd.valorant': 'Look up a Valorant account: rank, recent match K/D/A',
@@ -108,6 +110,7 @@ module.exports = {
   'help.moderation': '🛡️ Moderation',
   'help.admin': '⚙️ Server setup (/setup)',
   'help.other': '📌 Other',
+  'avatar.title': (p) => `🖼️ ${p.name}'s avatar`,
 
   // ===== /valorant =====
   'val.notConfigured': '❌ `VALORANT_API_KEY` is not set, so Valorant lookups are unavailable.',

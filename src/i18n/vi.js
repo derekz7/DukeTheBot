@@ -35,6 +35,8 @@ module.exports = {
   'cmd.clear.user': 'Chỉ xoá tin của người này',
   'cmd.invite': 'Lấy link mời bot vào server khác',
   'cmd.extension': 'Thông tin và link tải extension DF Auto Redeem (đổi gift code Delta Force)',
+  'cmd.avatar': 'Xem ảnh đại diện của thành viên ở kích thước lớn',
+  'cmd.avatar.user': 'Thành viên cần xem avatar',
   'cmd.stats': 'Xem tình trạng bot: thời gian chạy, RAM, ping, số server',
   'cmd.help': 'Xem danh sách lệnh và chức năng của bot',
   'cmd.valorant': 'Tra cứu tài khoản Valorant: rank, K/D/A các trận gần đây',
@@ -106,6 +108,7 @@ module.exports = {
   'help.moderation': '🛡️ Quản lý thành viên',
   'help.admin': '⚙️ Cấu hình server (/setup)',
   'help.other': '📌 Khác',
+  'avatar.title': (p) => `🖼️ Avatar của ${p.name}`,
 
   // ===== /valorant =====
   'val.notConfigured': '❌ Chưa cấu hình `VALORANT_API_KEY` nên chưa tra được Valorant.',

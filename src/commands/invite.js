@@ -10,20 +10,21 @@ const {
 } = require('discord.js');
 const { forGuild, describe } = require('../i18n');
 
-// Chỉ xin đúng các quyền bot cần (KHÔNG xin Administrator)
+// Request only the permissions the bot needs (never Administrator)
 const PERMISSIONS = [
   P.ViewChannel,
   P.SendMessages,
   P.EmbedLinks,
+  P.AttachFiles, // /repost videos, /valorant card, giveaway wheel
   P.ReadMessageHistory,
-  P.ManageMessages, // xoá tin spam, /clear, ghim bảng cảnh báo
-  P.ManageChannels, // tạo/xoá kênh ticket
+  P.ManageMessages, // delete spam, /clear
+  P.ManageChannels, // create/delete ticket channels
   P.ModerateMembers, // timeout
-  P.BanMembers, // nút Ban trong ticket
-  P.Connect, // nhạc
+  P.BanMembers, // Ban button in tickets
+  P.Connect, // music
   P.Speak,
-  P.PinMessages, // ghim bảng cảnh báo (quyền mới, tách khỏi Manage Messages)
-].filter((p) => p !== undefined); // phòng trường hợp phiên bản discord.js chưa có quyền này
+  P.PinMessages, // pin the warning panel (split from Manage Messages)
+].filter((p) => p !== undefined); // in case this discord.js version lacks a flag
 
 module.exports = [
   {

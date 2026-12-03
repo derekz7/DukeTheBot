@@ -12,4 +12,5 @@ module.exports = [
   ...require('./giveaway'),
   ...require('./members'),
   ...require('./game'),
+  ...require('./repost'),
 ];

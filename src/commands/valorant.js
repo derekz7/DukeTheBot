@@ -1,5 +1,6 @@
-const { Colors, EmbedBuilder, SlashCommandBuilder } = require('discord.js');
+const { AttachmentBuilder, Colors, EmbedBuilder, SlashCommandBuilder } = require('discord.js');
 const config = require('../config');
+const { renderCard } = require('../valorantCard');
 const { forGuild, describe } = require('../i18n');
 const logger = require('../logger');
 
@@ -9,7 +10,21 @@ const API = 'https://api.henrikdev.xyz/valorant';
 const MEDIA = 'https://media.valorant-api.com';
 const TIER_SET = '03621f52-342b-cf4e-4f86-9350a49c6d04'; // bộ icon rank hiện tại
 const REGIONS = ['ap', 'eu', 'na', 'kr', 'br', 'latam'];
-const MATCH_COUNT = 5;
+const MATCH_COUNT = 10; // API caps v4 matches at 10
+
+// Agent uuid -> role name; HenrikDev matches don't include the role. Cached for the process lifetime.
+let rolesCache;
+async function agentRoles() {
+  if (rolesCache) return rolesCache;
+  try {
+    const res = await fetch('https://valorant-api.com/v1/agents?isPlayableCharacter=true', { signal: AbortSignal.timeout(10_000) });
+    const { data } = await res.json();
+    rolesCache = new Map(data.map((a) => [a.uuid, a.role?.displayName]));
+    return rolesCache;
+  } catch {
+    return new Map(); // not cached, so the next lookup retries; the role table is just empty
+  }
+}
 
 class ApiError extends Error {
   constructor(status, message) {
@@ -59,11 +74,12 @@ module.exports = [
           if (e.status !== 404) logger.warn(interaction.guild, 'valorant', `${riotId} (${region}): ${e.status} ${e.message}`);
           return fallback;
         };
-        const [mmr, matches] = await Promise.all([
+        const [mmr, matches, roles] = await Promise.all([
           henrik(`/v3/mmr/${region}/pc/${who}`).catch(soft(null)),
           henrik(`/v4/matches/${region}/pc/${who}?mode=competitive&size=${MATCH_COUNT}`).catch(soft([])),
+          agentRoles(),
         ]);
-        return interaction.editReply({ embeds: [profileEmbed(tr, account, mmr, matches ?? [], region)] });
+        return interaction.editReply(await profileReply(tr, account, mmr, matches ?? [], region, roles));
       } catch (e) {
         if (e.status === 404) return interaction.editReply(tr('val.notFound', { riotId }));
         if (e.status === 429) return interaction.editReply(tr('val.rateLimited'));
@@ -74,11 +90,30 @@ module.exports = [
   },
 ];
 
-function profileEmbed(tr, account, mmr, matches, region) {
+/** Reply payload: the stat card PNG (rank + 6 tiles) inside an embed that lists the matches. */
+async function profileReply(tr, account, mmr, matches, region, roles) {
   const riotId = `${account.name}#${account.tag}`;
   const cur = mmr?.current;
   const ranked = cur?.tier?.id > 0;
   const sign = (n) => (n > 0 ? `+${n}` : `${n}`);
+  // The player's own stats in each match
+  const rows = matches
+    .map((m) => ({ m, p: m.players?.find((p) => p.puuid === account.puuid) }))
+    .filter((x) => x.p);
+  const { tiles, lines } = matchStats(tr, rows, roles);
+
+  const png = await renderCard({
+    artUrl: account.card && `${MEDIA}/playercards/${account.card}/largeart.png`,
+    rankIconUrl: ranked && `${MEDIA}/competitivetiers/${TIER_SET}/${cur.tier.id}/largeicon.png`,
+    riotId,
+    rank: ranked ? `${cur.tier.name} · ${cur.rr} RR (${sign(cur.last_change)})` : tr('val.unranked'),
+    sub: [
+      `${tr('val.peak')}: ${mmr?.peak?.tier?.id > 0 ? `${mmr.peak.tier.name} (${mmr.peak.season?.short ?? '?'})` : '—'}`,
+      `${tr('val.level')}: ${account.account_level} · ${region.toUpperCase()}`,
+    ].join('   ·   '),
+    tiles,
+    note: tr('val.cardNote', { count: rows.length }),
+  });
 
   const embed = new EmbedBuilder()
     .setColor(Colors.Red)
@@ -87,29 +122,16 @@ function profileEmbed(tr, account, mmr, matches, region) {
       iconURL: account.card ? `${MEDIA}/playercards/${account.card}/smallart.png` : undefined,
       url: `https://tracker.gg/valorant/profile/riot/${encodeURIComponent(riotId)}/overview`,
     })
-    .addFields(
-      {
-        name: tr('val.rank'),
-        value: ranked ? `**${cur.tier.name}** — ${cur.rr} RR (${sign(cur.last_change)})` : tr('val.unranked'),
-        inline: true,
-      },
-      {
-        name: tr('val.peak'),
-        value: mmr?.peak?.tier?.id > 0 ? `${mmr.peak.tier.name} (${mmr.peak.season?.short ?? '?'})` : '—',
-        inline: true,
-      },
-      { name: tr('val.level'), value: `${account.account_level} · ${region.toUpperCase()}`, inline: true },
-    )
+    .addFields({ name: tr('val.recent', { count: rows.length }), value: lines.join('\n') || tr('val.noMatches') })
+    .setImage('attachment://valorant.png')
     .setFooter({ text: tr('val.footer') });
-  if (ranked) embed.setThumbnail(`${MEDIA}/competitivetiers/${TIER_SET}/${cur.tier.id}/largeicon.png`);
+  return { embeds: [embed], files: [new AttachmentBuilder(png, { name: 'valorant.png' })] };
+}
 
-  // Chỉ số của chính người được tra trong từng trận
-  const rows = matches
-    .map((m) => ({ m, p: m.players?.find((p) => p.puuid === account.puuid) }))
-    .filter((x) => x.p);
-  if (!rows.length) return embed.addFields({ name: tr('val.recent', { count: 0 }), value: tr('val.noMatches') });
-
-  let k = 0, d = 0, a = 0, hs = 0, shots = 0, wins = 0;
+function matchStats(tr, rows, roles) {
+  let k = 0, d = 0, a = 0, hs = 0, shots = 0, wins = 0, dmg = 0, rounds = 0;
+  const agents = {}; // agent name -> games
+  const byRole = {}; // role -> { games, wins }
   const lines = rows.map(({ m, p }) => {
     const s = p.stats;
     k += s.kills; d += s.deaths; a += s.assists;
@@ -118,16 +140,36 @@ function profileEmbed(tr, account, mmr, matches, region) {
     const other = m.teams?.find((t) => t.team_id !== p.team_id);
     const draw = team && other && team.rounds.won === other.rounds.won;
     if (team?.won) wins++;
+    if (team) {
+      dmg += s.damage?.dealt ?? 0;
+      rounds += team.rounds.won + team.rounds.lost;
+    }
+    agents[p.agent.name] = (agents[p.agent.name] ?? 0) + 1;
+    const role = roles.get(p.agent.id);
+    if (role) {
+      byRole[role] ??= { games: 0, wins: 0 };
+      byRole[role].games++;
+      if (team?.won) byRole[role].wins++;
+    }
     const icon = draw ? '➖' : team?.won ? '✅' : '❌';
     const score = team ? ` · ${team.rounds.won}-${team.rounds.lost}` : '';
     return `${icon} **${p.agent.name}** · ${m.metadata.map.name}${score} · \`${s.kills}/${s.deaths}/${s.assists}\``;
   });
-  const summary = tr('val.summary', {
-    kd: (k / Math.max(d, 1)).toFixed(2),
-    kda: `${(k / rows.length).toFixed(1)}/${(d / rows.length).toFixed(1)}/${(a / rows.length).toFixed(1)}`,
-    hs: shots ? Math.round((hs / shots) * 100) : 0,
-    wins,
-    total: rows.length,
-  });
-  return embed.addFields({ name: tr('val.recent', { count: rows.length }), value: `${lines.join('\n')}\n\n${summary}` });
+  const [topAgent, topGames] = Object.entries(agents).sort((x, y) => y[1] - x[1])[0] ?? ['—', 0];
+  const pct = (n, total) => `${total ? ((n / total) * 100).toFixed(1) : 0}%`;
+  // Role breakdown, most played first (max 4 roles, fits the tile)
+  const roleRows = Object.entries(byRole)
+    .sort(([, x], [, y]) => y.games - x.games)
+    .map(([name, r]) => ({ name, ...r }));
+  const none = !rows.length;
+  // Same 2x3 layout as Riot's Flashback card; KDA = "flex", role table = "grind"
+  const tiles = [
+    { label: tr('val.hs'), value: none ? '—' : pct(hs, shots) },
+    { label: tr('val.adr'), value: rounds ? String(Math.round(dmg / rounds)) : '—' },
+    { label: tr('val.topAgent'), value: none ? '—' : `${topAgent} (${topGames})` },
+    { label: tr('val.winRate'), value: none ? '—' : `${pct(wins, rows.length)} (${wins}/${rows.length})` },
+    { label: tr('val.kda'), value: none ? '—' : ((k + a) / Math.max(d, 1)).toFixed(2), style: 'flex' },
+    { label: tr('val.roles'), value: '—', rows: roleRows, style: 'grind' },
+  ];
+  return { tiles, lines };
 }

@@ -38,7 +38,7 @@ There is also an optional rate-based anti-spam: too many messages in a short win
 
 ### Valorant lookup
 
-`/valorant riotid:Name#Tag [region]` shows a player's current and peak rank, account level, and their last 5 ranked matches (agent, map, score, K/D/A) with average K/D, headshot % and win count. Region defaults to the account's own region.
+`/valorant riotid:Name#Tag [region]` replies with a generated stat card image: the player's card art, current and peak rank, account level, and a stat grid from their last 10 ranked matches (headshot %, average damage per round, most played agent, match win %, KDA, and a per-role table with wins/games and win rate). Below the card is the match list (agent, map, score, K/D/A). Region defaults to the account's own region.
 
 Data comes from the unofficial [HenrikDev API](https://docs.henrikdev.xyz), because Riot's official Valorant API requires an approved production key and player opt-in. Put a free HenrikDev key in `VALORANT_API_KEY` in `.env`; without it the command replies that it isn't configured.
 
@@ -64,6 +64,10 @@ Both commands need Manage Server and their replies are only visible to you.
 | `/members role role:@role` | Everyone who has that role |
 | `/members voice [channel]` | Everyone currently in a voice or stage channel; defaults to the one you are in |
  The **📋 Copy list** button returns the list as plain text, one member per line (`Display name (username)` for a role; for a voice channel just the server nickname, or their name if they have none), in a code block or as `members.txt` when it is long. Discord doesn't let bots write to your clipboard, so copy it from there. `/members role` needs **Server Members Intent** turned on in the Developer Portal (see Installation); `/members voice` works without it.
+
+### Repost Facebook / Instagram videos
+
+`/repost facebook url:<link>` and `/repost instagram url:<link>` download the video from a public post or reel and upload it to the channel, so it plays right in Discord, with the original link underneath. Downloading uses [yt-dlp](https://github.com/yt-dlp/yt-dlp), which `npm install` fetches through `youtube-dl-exec`. The video is streamed into memory and uploaded; nothing is saved on the bot's disk. Reposts are handled one at a time (each download briefly uses about 85 MB of RAM), so simultaneous requests wait their turn. Only posts whose video comes as a single mp4 file are supported. Videos must fit the server's upload limit (10 MB, or 50/100 MB on boost level 2/3); bigger ones are refused. Private posts and posts that need a login can't be fetched.
 
 ### Other commands
 
@@ -94,7 +98,7 @@ A server that never runs `/setup spamcatch` still gets music and the moderation 
    npm start
    ```
    On Windows, if PowerShell blocks `npm`, use `npm.cmd`.
-3. Invite the bot with `/invite`, or build the URL in the OAuth2 URL Generator with scopes `bot` and `applications.commands` and these permissions: View Channels, Send Messages, Embed Links, Read Message History, Manage Messages, Pin Messages, Manage Channels, Moderate Members, Ban Members, Connect, Speak.
+3. Invite the bot with `/invite`, or build the URL in the OAuth2 URL Generator with scopes `bot` and `applications.commands` and these permissions: View Channels, Send Messages, Embed Links, Attach Files, Read Message History, Manage Messages, Pin Messages, Manage Channels, Moderate Members, Ban Members, Connect, Speak.
 4. In Server Settings, open Roles and drag the bot's role above regular member roles but below admin roles. Discord won't let a bot time out anyone whose highest role is at or above the bot's own, even if the bot has Administrator. Skipping this step is the usual reason timeouts fail.
 5. Create a honeypot channel (for example `#spam-catch`), a `Tickets` category hidden from @everyone, and, if you want one, an admin-only log channel. Then run `/setup spamcatch`.
 
@@ -127,3 +131,4 @@ Run `npm install` on the server itself. The native dependencies (ffmpeg, Opus, D
 - The violation details shown in a ticket are kept in memory. After a restart, tickets still work but the reason shows as unknown.
 - `@snazzah/davey` must stay on `0.1.x`. Newer versions break Discord's DAVE voice encryption and the bot plays silence.
 - YouTube changes its anti-bot measures often and frequently blocks datacenter and VPS IPs. If YouTube links fail, try `npm update discord-player-youtubei`; SoundCloud still works as a fallback.
+- Facebook and Instagram also change often. If `/repost` starts failing on public posts, update yt-dlp: `node_modules\youtube-dl-exec\bin\yt-dlp.exe -U` (or `npm update youtube-dl-exec`).

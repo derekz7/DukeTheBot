@@ -73,7 +73,7 @@ Both commands need Manage Server and their replies are only visible to you.
 
 `/removebg image:<file> [outline]`, or right-click a message with an image → **Apps → Remove background**, cuts the subject out of the image, trims it, centres it in a 320×320 transparent PNG and adds a 6 px white sticker-style outline (`outline:false` turns it off). The reply has **Add as emoji** and **Add as sticker** buttons; members with the Manage Expressions permission can press one, type a name, and the bot adds it to the server (emoji scaled to 128×128). The bot itself needs Manage Expressions for this.
 
-The cut-out runs locally with the [IS-Net](https://github.com/xuebinqin/DIS) model through `onnxruntime-node`: free, no API key, images never leave the machine and are not saved to disk. The model (~176 MB) is downloaded to `models/` the first time the command is used. Each image is processed in a short-lived child process (about 2 seconds and 0.7 GB of RAM at peak, nothing while idle), one image at a time.
+Images can be up to 10 MB with sides up to 8000 px. The cut-out runs locally with the [IS-Net](https://github.com/xuebinqin/DIS) model through `onnxruntime-node`: free, no API key, images never leave the machine and are not saved to disk. The model (~176 MB) is downloaded to `models/` the first time the command is used. Each image is processed in a short-lived child process (about 2 seconds and 0.7 GB of RAM at peak, nothing while idle), one image at a time.
 
 ### Other commands
 

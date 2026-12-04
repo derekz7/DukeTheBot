@@ -41,7 +41,7 @@ module.exports = {
   'cmd.repost.facebook': 'Đăng lại video / reel Facebook',
   'cmd.repost.instagram': 'Đăng lại reel / video Instagram',
   'cmd.repost.url': 'Link bài đăng',
-  'cmd.game': 'Lấy link chơi game Cyber Liquid Tubes',
+  'cmd.game': 'Lấy link chơi các game trên trình duyệt',
   'cmd.giveaway': 'Tạo giveaway có nút tham gia và quay ngẫu nhiên',
   'cmd.giveaway.prize': 'Phần thưởng',
   'cmd.giveaway.minutes': 'Thời gian (phút, tối đa 20160 = 14 ngày)',
@@ -170,6 +170,7 @@ module.exports = {
   'mod.untimeoutLog': (p) => `🔊 ${p.staff} gỡ timeout cho ${p.member}`,
   'mod.untimeoutDone': (p) => `🔊 Đã gỡ timeout cho ${p.member}.`,
   'mod.cleared': (p) => `🧹 Đã xoá ${p.count} tin nhắn.`,
+  'mod.clearingOld': (p) => `⏳ Có ${p.count} tin cũ hơn 14 ngày, Discord chỉ cho xoá từng tin nên sẽ hơi lâu...`,
 
   // ===== Spam Catch: lý do + xử phạt =====
   'reason.honeypot': 'Gửi tin nhắn vào kênh bẫy spam',
@@ -359,6 +360,7 @@ ${p.user}`,
   'giveaway.historyNoWinner': '*không có người thắng*',
   'giveaway.historyLine': (p) => `**${p.n}.** ${p.what} · <t:${p.at}:R>\n👥 ${p.count} người tham gia · <t:${p.at}:f>\n🏆 ${p.winners}`,
   'game.body': 'Chơi ngay trên trình duyệt, không cần cài đặt.\n-# Server tự ngủ khi không có ai chơi, lần mở đầu tiên có thể mất tới 1 phút.',
-  'game.play': 'Chơi ngay',
+  'game.title': '🎮 Game trên trình duyệt',
   'game.credit': 'Credit: derekz7 - Duke',
+  'game.draft': '(nháp)',
 };

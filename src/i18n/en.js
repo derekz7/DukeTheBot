@@ -43,7 +43,7 @@ module.exports = {
   'cmd.repost.facebook': 'Repost a Facebook video / reel',
   'cmd.repost.instagram': 'Repost an Instagram reel / video',
   'cmd.repost.url': 'Link to the post',
-  'cmd.game': 'Get the link to play Cyber Liquid Tubes',
+  'cmd.game': 'Get the links to play the browser games',
   'cmd.giveaway': 'Start a giveaway with a join button and a random draw',
   'cmd.giveaway.prize': 'Prize',
   'cmd.giveaway.minutes': 'Duration in minutes (max 20160 = 14 days)',
@@ -172,6 +172,7 @@ module.exports = {
   'mod.untimeoutLog': (p) => `🔊 ${p.staff} removed the timeout from ${p.member}`,
   'mod.untimeoutDone': (p) => `🔊 Removed the timeout from ${p.member}.`,
   'mod.cleared': (p) => `🧹 Deleted ${plural(p.count, 'message')}.`,
+  'mod.clearingOld': (p) => `⏳ Deleting ${plural(p.count, 'message')} older than 14 days one by one, this takes a while...`,
 
   // ===== Spam Catch: reasons + punishment =====
   'reason.honeypot': 'Posted in the spam honeypot channel',
@@ -361,6 +362,7 @@ ${p.user}`,
   'giveaway.historyNoWinner': '*no winner*',
   'giveaway.historyLine': (p) => `**${p.n}.** ${p.what} · <t:${p.at}:R>\n👥 ${p.count} entrant(s) · <t:${p.at}:f>\n🏆 ${p.winners}`,
   'game.body': 'Play right in your browser, nothing to install.\n-# The server sleeps when idle, so the first load can take up to a minute.',
-  'game.play': 'Play now',
+  'game.title': '🎮 Browser games',
   'game.credit': 'Credit: derekz7 - Duke',
+  'game.draft': '(draft)',
 };

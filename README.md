@@ -112,8 +112,6 @@ A server that never runs `/setup spamcatch` still gets music and the moderation 
 
 `npm run deploy -- --guild` registers commands only to the `GUILD_ID` in `.env`. Those show up instantly, while global commands can take a few minutes.
 
-`npm run guilds` prints the servers the bot is in (name, ID, approximate member count). It only calls the REST API with the token from `.env` and does not log in, so it is safe to run while the bot is running. It is a local script on purpose: the server list is visible only to whoever holds the token, not through a Discord command.
-
 ### Running 24/7
 
 `ecosystem.config.js` is a [PM2](https://pm2.keymetrics.io) config:

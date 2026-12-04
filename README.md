@@ -71,7 +71,7 @@ Both commands need Manage Server and their replies are only visible to you.
 
 ### Background removal → emoji / sticker
 
-`/removebg image:<file> [outline]`, or right-click a message with an image → **Apps → Remove background**, cuts the subject out of the image, trims it, centres it in a 320×320 transparent PNG and adds a 6 px white sticker-style outline (`outline:false` turns it off). The reply has **Add as emoji** and **Add as sticker** buttons; members with the Manage Expressions permission can press one, type a name, and the bot adds it to the server (emoji scaled to 128×128). The bot itself needs Manage Expressions for this.
+`/removebg image:<file> [outline]`, or right-click a message with an image → **Apps → Remove background**, cuts the subject out of the image, trims it, centres it in a 320×320 transparent PNG and adds a 6 px white sticker-style outline (`outline:false` turns it off). The reply has **Add as emoji** and **Add as sticker** buttons; members with the Create Expressions or Manage Expressions permission can press one, type a name, and the bot adds it to the server (emoji scaled to 128×128). The bot itself needs Create Expressions and Manage Expressions for this.
 
 Images can be up to 10 MB with sides up to 8000 px. The cut-out runs locally with the [IS-Net](https://github.com/xuebinqin/DIS) model through `onnxruntime-node`: free, no API key, images never leave the machine and are not saved to disk. The model (~176 MB) is downloaded to `models/` the first time the command is used. Each image is processed in a short-lived child process (about 2 seconds and 0.7 GB of RAM at peak, nothing while idle), one image at a time.
 
@@ -104,7 +104,7 @@ A server that never runs `/setup spamcatch` still gets music and the moderation 
    npm start
    ```
    On Windows, if PowerShell blocks `npm`, use `npm.cmd`.
-3. Invite the bot with `/invite`, or build the URL in the OAuth2 URL Generator with scopes `bot` and `applications.commands` and these permissions: View Channels, Send Messages, Embed Links, Attach Files, Manage Expressions, Read Message History, Manage Messages, Pin Messages, Manage Channels, Moderate Members, Ban Members, Connect, Speak.
+3. Invite the bot with `/invite`, or build the URL in the OAuth2 URL Generator with scopes `bot` and `applications.commands` and these permissions: View Channels, Send Messages, Embed Links, Attach Files, Create Expressions, Manage Expressions, Read Message History, Manage Messages, Pin Messages, Manage Channels, Moderate Members, Ban Members, Connect, Speak.
 4. In Server Settings, open Roles and drag the bot's role above regular member roles but below admin roles. Discord won't let a bot time out anyone whose highest role is at or above the bot's own, even if the bot has Administrator. Skipping this step is the usual reason timeouts fail.
 5. Create a honeypot channel (for example `#spam-catch`), a `Tickets` category hidden from @everyone, and, if you want one, an admin-only log channel. Then run `/setup spamcatch`.
 

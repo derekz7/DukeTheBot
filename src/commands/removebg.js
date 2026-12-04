@@ -86,7 +86,9 @@ async function cutAndReply(interaction, url, outline) {
 
 async function handleComponent(interaction) {
   const tr = forGuild(interaction.guild);
-  if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuildExpressions)) {
+  // Either permission is enough: Create Expressions creates, Manage Expressions manages everyone's
+  const perms = interaction.memberPermissions;
+  if (!perms?.has(PermissionFlagsBits.CreateGuildExpressions) && !perms?.has(PermissionFlagsBits.ManageGuildExpressions)) {
     return interaction.reply({ content: tr('removebg.noPermission'), ephemeral: true });
   }
   const [, action, messageId] = interaction.customId.split(':');

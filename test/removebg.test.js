@@ -192,3 +192,12 @@ test('modal uses the message Discord attached instead of re-fetching it', { time
   await handleComponent(i);
   assert.strictEqual(created[0][0], 'emoji');
 });
+
+test('buttons accept members with only Create Expressions', async () => {
+  const i = fakeInteraction({
+    isButton: () => true, isModalSubmit: () => false, customId: 'removebg:sticker', message: { id: '7' },
+    memberPermissions: { has: (p) => p === PermissionFlagsBits.CreateGuildExpressions },
+  });
+  await handleComponent(i);
+  assert.strictEqual(i.calls[0][0], 'showModal');
+});

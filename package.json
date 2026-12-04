@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node src/index.js",
     "deploy": "node src/deploy-commands.js",
-    "test": "node --test test/"
+    "test": "node --test test/",
+    "guilds": "node src/list-guilds.js"
   },
   "license": "MIT",
   "dependencies": {

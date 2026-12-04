@@ -16,8 +16,12 @@ module.exports = [
     async execute(interaction) {
       const tr = forGuild(interaction.guild);
       const grouped = new Set(GROUPS.flatMap(([, cmds]) => cmds.map((c) => c.split(' ')[0])));
-      const others = [...interaction.client.commands.keys()].filter((n) => !grouped.has(n));
-      const line = (cmd) => `\`/${cmd}\` — ${tr(`cmd.${cmd.replace(' ', '.')}`)}`;
+      // Only slash commands: context menu commands have no description and can't be typed as /name.
+      const others = [...interaction.client.commands]
+        .filter(([n, c]) => !grouped.has(n) && c.data instanceof SlashCommandBuilder)
+        .map(([n]) => n);
+      // removebg gets its own help text so it can mention the right-click menu.
+      const line = (cmd) => `\`/${cmd}\` — ${tr(cmd === 'removebg' ? 'help.removebg' : `cmd.${cmd.replace(' ', '.')}`)}`;
 
       const embed = new EmbedBuilder()
         .setColor(Colors.Blurple)

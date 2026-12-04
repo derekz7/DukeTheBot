@@ -41,6 +41,7 @@ module.exports = {
   'cmd.removebg.image': 'Ảnh cần tách nền',
   'cmd.removebg.outline': 'Thêm viền trắng (mặc định: bật)',
   'ctx.removebg': 'Tách nền',
+  'help.removebg': 'Tách nền ảnh để làm emoji hoặc sticker. Hoặc chuột phải (giữ trên điện thoại) vào tin nhắn có ảnh → Ứng dụng → **Tách nền**',
   'cmd.repost': 'Đăng lại video Facebook hoặc Instagram để xem ngay trên Discord',
   'cmd.repost.facebook': 'Đăng lại video / reel Facebook',
   'cmd.repost.instagram': 'Đăng lại reel / video Instagram',

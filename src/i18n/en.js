@@ -43,6 +43,7 @@ module.exports = {
   'cmd.removebg.image': 'The image',
   'cmd.removebg.outline': 'Add a white outline (default: on)',
   'ctx.removebg': 'Remove background',
+  'help.removebg': 'Remove the background from an image to make an emoji or sticker. Or right-click (long-press on mobile) a message with an image → Apps → **Remove background**',
   'cmd.repost': 'Repost a Facebook or Instagram video so it plays right in Discord',
   'cmd.repost.facebook': 'Repost a Facebook video / reel',
   'cmd.repost.instagram': 'Repost an Instagram reel / video',

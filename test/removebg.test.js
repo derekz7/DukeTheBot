@@ -146,3 +146,49 @@ test('deleted source message gives a clear message', async () => {
   await handleComponent(i);
   assert.match(text(i.calls.at(-1)[1]), /không còn/);
 });
+
+test('slash rejects images with a side over 8000 px before downloading', async () => {
+  const i = fakeInteraction({
+    options: { getAttachment: () => ({ contentType: 'image/png', size: 500_000, width: 14000, height: 14000, url: 'data:,x' }), getBoolean: () => null },
+  });
+  await slash.execute(i);
+  assert.strictEqual(i.calls[0][0], 'reply');
+  assert.ok(i.calls[0][1].ephemeral);
+});
+
+test('context menu reads embed images through the Discord proxy URL', { timeout: 120_000 }, async () => {
+  const proxyURL = await circleDataUrl();
+  const i = fakeInteraction({
+    targetMessage: { attachments: new Map(), embeds: [{ image: { url: 'http://127.0.0.1:9/never', proxyURL } }] },
+  });
+  await contextMenu.execute(i);
+  assert.strictEqual(i.calls.at(-1)[0], 'editReply');
+  assert.strictEqual(i.calls.at(-1)[1].files.length, 1);
+});
+
+test('downloads stop as soon as they pass 10 MB', { timeout: 20_000 }, async () => {
+  // Server that streams forever: must be cut off quickly, not buffered
+  const http = require('node:http');
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'image/png' });
+    const chunk = Buffer.alloc(1024 * 1024);
+    const t = setInterval(() => res.write(chunk), 1);
+    res.on('close', () => clearInterval(t));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${server.address().port}/x.png`;
+  const i = fakeInteraction({ targetMessage: { attachments: new Map(), embeds: [{ image: { url, proxyURL: url } }] } });
+  const t0 = Date.now();
+  await contextMenu.execute(i);
+  server.closeAllConnections();
+  server.close();
+  assert.ok(Date.now() - t0 < 10_000, 'gave up quickly');
+  assert.match(text(i.calls.at(-1)[1]), /không đọc được/i);
+});
+
+test('modal uses the message Discord attached instead of re-fetching it', { timeout: 60_000 }, async () => {
+  const { i, created } = modalInteraction('emoji', 'cat', {});
+  i.message = await botMessage(); // channel fetch throws (no Read Message History), but the message is attached
+  await handleComponent(i);
+  assert.strictEqual(created[0][0], 'emoji');
+});

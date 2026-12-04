@@ -32,6 +32,15 @@ async function main() {
   } catch (e) {
     return fail(3, e.message);
   }
+  // Cap the working size: a small PNG can decode to e.g. 14000x14000 (measured 3.4 GB peak);
+  // the output is only 320 px, so 2048 loses nothing visible
+  const MAX_SIDE = 2048;
+  if (Math.max(img.width, img.height) > MAX_SIDE) {
+    const k = MAX_SIDE / Math.max(img.width, img.height);
+    const small = createCanvas(Math.round(img.width * k), Math.round(img.height * k));
+    small.getContext('2d').drawImage(img, 0, 0, small.width, small.height);
+    img = small;
+  }
   const W = img.width;
   const H = img.height;
 

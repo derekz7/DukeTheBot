@@ -1,6 +1,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const { Readable } = require('node:stream');
+const { pipeline } = require('node:stream/promises');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const logger = require('../logger');
 
@@ -15,11 +17,17 @@ function ensureModel() {
   if (fs.existsSync(MODEL_PATH)) return Promise.resolve();
   modelReady ??= (async () => {
     logger.warn(null, 'bgremove', `Đang tải model tách nền lần đầu: ${MODEL_URL}`);
-    const res = await fetch(MODEL_URL);
+    // Timeout so a stalled download can't block the queue forever; streamed so 176 MB never sits in RAM
+    const res = await fetch(MODEL_URL, { signal: AbortSignal.timeout(10 * 60_000) });
     if (!res.ok) throw new Error(`model download failed: ${res.status}`);
     fs.mkdirSync(path.dirname(MODEL_PATH), { recursive: true });
     const part = `${MODEL_PATH}.part`;
-    fs.writeFileSync(part, Buffer.from(await res.arrayBuffer()));
+    try {
+      await pipeline(Readable.fromWeb(res.body), fs.createWriteStream(part));
+    } catch (e) {
+      fs.rmSync(part, { force: true });
+      throw e;
+    }
     fs.renameSync(part, MODEL_PATH);
   })().catch((e) => {
     modelReady = null; // let the next call retry

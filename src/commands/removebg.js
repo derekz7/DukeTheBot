@@ -33,15 +33,35 @@ function emojiName(raw) {
   return name.length >= 2 ? name : null;
 }
 
+const badImage = (message) => Object.assign(new Error(message), { code: 'BAD_IMAGE' });
+
+/** Fetch at most MAX_BYTES: the stream is cut off as soon as it passes the cap, never buffered whole. */
 async function download(url) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
-  if (!res.ok) throw Object.assign(new Error(`download ${res.status}`), { code: 'BAD_IMAGE' });
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length > MAX_BYTES) throw Object.assign(new Error('too large'), { code: 'BAD_IMAGE' });
-  return buf;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20_000);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw badImage(`download ${res.status}`);
+    if (Number(res.headers.get('content-length')) > MAX_BYTES) throw badImage('too large');
+    const chunks = [];
+    let size = 0;
+    for await (const chunk of res.body) {
+      size += chunk.length;
+      if (size > MAX_BYTES) throw badImage('too large');
+      chunks.push(chunk);
+    }
+    return Buffer.concat(chunks);
+  } catch (e) {
+    throw e.code === 'BAD_IMAGE' ? e : badImage(e.message);
+  } finally {
+    clearTimeout(timer);
+    ctrl.abort(); // closes the connection if we stopped early
+  }
 }
 
-const isImage = (a) => a && a.contentType?.startsWith('image/') && a.size <= MAX_BYTES;
+// Images with a side over 8000 px are refused up front: decoding them alone costs GBs of RAM
+const MAX_SIDE = 8000;
+const isImage = (a) => a && a.contentType?.startsWith('image/') && a.size <= MAX_BYTES && !(a.width > MAX_SIDE || a.height > MAX_SIDE);
 
 /** Shared by the slash command and the context menu: run the cut-out and post the result with buttons. */
 async function cutAndReply(interaction, url, outline) {
@@ -94,13 +114,10 @@ async function handleComponent(interaction) {
   const name = sticker ? raw : emojiName(raw);
   if (!name || name.length < 2) return interaction.editReply(tr('removebg.badName'));
   try {
-    let url;
-    try {
-      const msg = await interaction.channel.messages.fetch(messageId);
-      url = [...msg.attachments.values()][0]?.url;
-    } catch {
-      url = null;
-    }
+    // A modal opened from a button carries that message; fetching needs Read Message History, so it is only a fallback
+    let msg = interaction.message;
+    if (!msg) msg = await interaction.channel.messages.fetch(messageId).catch(() => null);
+    const url = msg && [...msg.attachments.values()][0]?.url;
     if (!url) return await interaction.editReply(tr('removebg.gone'));
     const png = await download(url);
     if (sticker) {
@@ -139,8 +156,9 @@ module.exports = [
       .setDMPermission(false),
     async execute(interaction) {
       const msg = interaction.targetMessage;
-      const embed = msg.embeds.find((e) => e.image || e.thumbnail);
-      const url = [...msg.attachments.values()].find(isImage)?.url ?? (embed?.image ?? embed?.thumbnail)?.url;
+      // Embed images go through Discord's proxy copy, never the raw third-party URL
+      const media = msg.embeds.map((e) => e.image ?? e.thumbnail).find((m) => m?.proxyURL && !(m.width > MAX_SIDE || m.height > MAX_SIDE));
+      const url = [...msg.attachments.values()].find(isImage)?.url ?? media?.proxyURL;
       if (!url) return interaction.reply({ content: forGuild(interaction.guild)('removebg.notImage'), ephemeral: true });
       return cutAndReply(interaction, url, true);
     },

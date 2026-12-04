@@ -13,4 +13,5 @@ module.exports = [
   ...require('./members'),
   ...require('./game'),
   ...require('./repost'),
+  ...require('./removebg'),
 ];

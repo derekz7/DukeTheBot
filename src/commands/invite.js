@@ -15,7 +15,8 @@ const PERMISSIONS = [
   P.ViewChannel,
   P.SendMessages,
   P.EmbedLinks,
-  P.AttachFiles, // /repost videos, /valorant card, giveaway wheel
+  P.AttachFiles, // /repost videos, /valorant card, giveaway wheel, /removebg
+  P.ManageGuildExpressions, // /removebg: add emojis and stickers
   P.ReadMessageHistory,
   P.ManageMessages, // delete spam, /clear
   P.ManageChannels, // create/delete ticket channels

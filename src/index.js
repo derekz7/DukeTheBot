@@ -7,6 +7,7 @@ const tickets = require('./moderation/tickets');
 const musicControls = require('./music/controls');
 const giveaway = require('./commands/giveaway');
 const members = require('./commands/members');
+const removebg = require('./commands/removebg');
 const { ensurePanels } = require('./moderation/panel');
 const logger = require('./logger');
 const { forGuild } = require('./i18n');
@@ -51,7 +52,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
       await client.commands.get(interaction.commandName)?.autocomplete?.(interaction);
       return;
     }
-    if (interaction.isChatInputCommand()) {
+    if (interaction.isChatInputCommand() || interaction.isMessageContextMenuCommand()) {
       const cmd = client.commands.get(interaction.commandName);
       // Chỉ ghi lệnh quản trị (có giới hạn quyền: /timeout, /clear, /setup...); lệnh nhạc/tra cứu không cần
       if (cmd?.data.default_member_permissions) {
@@ -70,6 +71,10 @@ client.on(Events.InteractionCreate, async (interaction) => {
     }
     if (interaction.isButton() && interaction.customId === 'giveaway:join') {
       await giveaway.handleJoin(interaction);
+      return;
+    }
+    if ((interaction.isButton() || interaction.isModalSubmit()) && interaction.customId.startsWith('removebg:')) {
+      await removebg.handleComponent(interaction);
       return;
     }
     if (interaction.isButton() || interaction.isModalSubmit()) {

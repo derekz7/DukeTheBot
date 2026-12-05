@@ -39,6 +39,7 @@ module.exports = {
   'cmd.extension': 'Info and download link for the DF Auto Redeem extension (Delta Force gift codes)',
   'cmd.avatar': "Show a member's avatar in full size",
   'cmd.avatar.user': 'The member whose avatar to show',
+  'cmd.cat': 'Show a random cat picture',
   'cmd.removebg': 'Remove the background from an image to make an emoji or sticker',
   'cmd.removebg.image': 'The image',
   'cmd.removebg.outline': 'Add a white outline (default: on)',
@@ -136,6 +137,8 @@ module.exports = {
   'help.admin': '⚙️ Server setup (/setup)',
   'help.other': '📌 Other',
   'avatar.title': (p) => `🖼️ ${p.name}'s avatar`,
+  'cat.title': '🐱 Meow!',
+  'cat.failed': "❌ Couldn't get a cat picture, try again later.",
 
   // ===== /removebg =====
   'removebg.notImage': '❌ Send an image (png, jpg, webp or gif) up to 10 MB.',

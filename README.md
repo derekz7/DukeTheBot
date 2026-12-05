@@ -77,7 +77,7 @@ Images can be up to 10 MB with sides up to 8000 px. The cut-out runs locally wit
 
 ### Other commands
 
-`/timeout`, `/untimeout` and `/clear` are moderation commands. `/invite` gives an invite link with the minimum permissions the bot needs, `/stats` shows uptime, RAM, ping, and server and music session counts, `/avatar user:@member` posts that member's avatar at full size (their server avatar if they have one), `/cat` posts a random cat picture from [TheCatAPI](https://thecatapi.com) (no API key needed), `/game` posts a Play button for the browser game [Cyber Liquid Tubes](https://cyber-liquid-tubes.onrender.com), and `/help` lists every command. Each server also gets its own log files.
+`/timeout`, `/untimeout` and `/clear` are moderation commands. `/invite` gives an invite link with the minimum permissions the bot needs, `/stats` shows uptime, RAM, ping, and server and music session counts, `/avatar user:@member` posts that member's avatar at full size (their server avatar if they have one), `/cat` and `/dog` post a random cat or dog picture from [TheCatAPI](https://thecatapi.com) or [TheDogAPI](https://thedogapi.com) (no API key needed), `/game` posts a Play button for the browser game [Cyber Liquid Tubes](https://cyber-liquid-tubes.onrender.com), and `/help` lists every command. Each server also gets its own log files.
 
 ## Per-server setup
 

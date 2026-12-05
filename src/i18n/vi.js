@@ -38,6 +38,7 @@ module.exports = {
   'cmd.avatar': 'Xem ảnh đại diện của thành viên ở kích thước lớn',
   'cmd.avatar.user': 'Thành viên cần xem avatar',
   'cmd.cat': 'Xem một ảnh mèo ngẫu nhiên',
+  'cmd.dog': 'Xem một ảnh chó ngẫu nhiên',
   'cmd.removebg': 'Tách nền ảnh để làm emoji hoặc sticker',
   'cmd.removebg.image': 'Ảnh cần tách nền',
   'cmd.removebg.outline': 'Thêm viền trắng (mặc định: bật)',
@@ -137,6 +138,8 @@ module.exports = {
   'avatar.title': (p) => `🖼️ Avatar của ${p.name}`,
   'cat.title': '🐱 Meo!',
   'cat.failed': '❌ Không lấy được ảnh mèo, thử lại sau nhé.',
+  'dog.title': '🐶 Gâu!',
+  'dog.failed': '❌ Không lấy được ảnh chó, thử lại sau nhé.',
 
   // ===== /removebg =====
   'removebg.notImage': '❌ Hãy gửi một ảnh (png, jpg, webp hoặc gif) tối đa 10 MB.',

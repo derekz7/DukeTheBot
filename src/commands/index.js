@@ -9,7 +9,7 @@ module.exports = [
   ...require('./valorant'),
   ...require('./extension'),
   ...require('./avatar'),
-  ...require('./cat'),
+  ...require('./animals'),
   ...require('./giveaway'),
   ...require('./members'),
   ...require('./game'),

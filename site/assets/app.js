@@ -6,7 +6,7 @@
   function getLang() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === 'vi' || saved === 'en') return saved;
-    return navigator.language && navigator.language.toLowerCase().startsWith('vi') ? 'vi' : 'vi';
+    return navigator.language && navigator.language.toLowerCase().startsWith('vi') ? 'vi' : 'en';
   }
 
   let currentLang = getLang();

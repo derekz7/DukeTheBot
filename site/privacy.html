@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — DukeTheBot</title>
+  <meta name="description" content="Privacy Policy for DukeTheBot Discord application and its Pinterest API integration.">
+  <link rel="icon" type="image/webp" href="./assets/logo.webp">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script src="./config.js" defer></script>
+  <script src="./assets/i18n.js" defer></script>
+  <script src="./assets/app.js" defer></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/logo.webp" alt="DukeTheBot logo">
+        <span>DukeTheBot</span>
+      </a>
+
+      <nav class="nav-links" id="nav-links">
+        <a href="./index.html" data-i18n="nav.home">Home</a>
+        <a href="./commands.html" data-i18n="nav.commands">Commands</a>
+        <a href="./legal.html" data-i18n="nav.legal">Terms &amp; Privacy</a>
+        <a class="active" href="./privacy.html" data-i18n="nav.privacy">Privacy Policy</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="lang-btn" id="lang-toggle" type="button">🌐 EN → VI</button>
+        <a class="btn btn-primary btn-sm" data-invite-link href="#" data-i18n="nav.invite">Invite Bot</a>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-hero">
+      <h1 data-i18n="pp.title">Privacy Policy</h1>
+      <p data-i18n="pp.updated">Effective date: December 5, 2026 · Applies to DukeTheBot (Discord Bot &amp; Website)</p>
+    </section>
+
+    <section class="legal-card">
+      <h2 data-i18n="pp.s1Title">1. Overview &amp; Scope</h2>
+      <p data-i18n="pp.s1Body">
+        DukeTheBot is an open-source Discord bot developed by derekz7 (https://github.com/derekz7/DukeTheBot) and hosted at https://derekz7.github.io/DukeTheBot/. This Privacy Policy explains what information the application accesses, how it is used, how long it is retained, and how users or server administrators can control or delete it.
+      </p>
+
+      <h3 data-i18n="pp.s2Title">2. Information We Access &amp; Store</h3>
+      <ul>
+        <li data-i18n="pp.s2L1">Server Configuration: Guild ID, selected display language, Spam Catch honeypot channel ID, admin role ID, ticket category ID, log channel ID, and anti-spam thresholds stored locally in data/guilds.json.</li>
+        <li data-i18n="pp.s2L2">Giveaways &amp; Draws: Active giveaway entries and finished draw records (winner IDs, usernames at draw time, prize title, and timestamps), automatically pruned after 30 days by default.</li>
+        <li data-i18n="pp.s2L3">Moderation &amp; System Logs: Administrative actions (Spam Catch timeouts, appeal tickets, admin commands, and error logs) stored locally for troubleshooting and automatically deleted after 30 days by default.</li>
+        <li data-i18n="pp.s2L4">Temporary Media Processing: Images and videos submitted to /removebg or /repost are processed strictly in memory (RAM) to deliver the Discord reply and are never written to disk or sent to external AI services.</li>
+      </ul>
+
+      <h3 data-i18n="pp.s3Title">3. Pinterest API &amp; Third-Party Integrations</h3>
+      <ul>
+        <li data-i18n="pp.s3L1">Pinterest Data Accessed: When Pinterest features are enabled, DukeTheBot accesses only public or developer-authorized board and pin metadata (such as pin image URLs, pin titles, and pin permalinks) via the official Pinterest API.</li>
+        <li data-i18n="pp.s3L2">Purpose of Use: Pinterest data is used solely to display requested images inside Discord channels in response to user slash commands. It is never used for advertising, user profiling, or analytics resale.</li>
+        <li data-i18n="pp.s3L3">Storage &amp; Token Security: Pin image links may be cached briefly in memory for performance and rate-limit compliance. OAuth credentials are stored securely on the bot host environment and are never exposed publicly or shared with third parties.</li>
+        <li data-i18n="pp.s3L4">Other Third-Party APIs: Music commands query public metadata from YouTube, SoundCloud, and Spotify; /valorant queries public match statistics from the HenrikDev API using the Riot ID you provide.</li>
+      </ul>
+
+      <h3 data-i18n="pp.s4Title">4. Data Sharing &amp; Selling</h3>
+      <p data-i18n="pp.s4Body">
+        We do not sell, rent, or trade any Discord user data or Pinterest API data to third parties. Data is transmitted only to the platform APIs required to execute the command you invoked (Discord API, Pinterest API, HenrikDev API, or media metadata providers).
+      </p>
+
+      <h3 data-i18n="pp.s5Title">5. Data Retention, Deletion &amp; Revoking Access</h3>
+      <ul>
+        <li data-i18n="pp.s5L1">Automatic Pruning: Logs and giveaway history expire and are deleted automatically after 30 days by default.</li>
+        <li data-i18n="pp.s5L2">Server Removal: Server administrators can disable moderation features anytime with /setup disable or remove DukeTheBot from their Discord server.</li>
+        <li data-i18n="pp.s5L3">Revoking Pinterest Access: Any authorized Pinterest account can revoke application access at any time from Pinterest Account Settings → Security and logins / Apps.</li>
+        <li data-i18n="pp.s5L4">Deletion Requests: To request manual deletion of server configuration or logs, open an issue at https://github.com/derekz7/DukeTheBot/issues.</li>
+      </ul>
+
+      <h3 data-i18n="pp.s6Title">6. Contact &amp; Updates</h3>
+      <p data-i18n="pp.s6Body">
+        For questions about this Privacy Policy or data handling practices, please contact the developer via GitHub Issues at https://github.com/derekz7/DukeTheBot/issues. We may update this policy when new features or API integrations are added, and the effective date at the top of this page will be updated accordingly.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span data-i18n="footer.note">Licensed under MIT · Open source on GitHub.</span>
+      <div class="footer-links">
+        <a href="./index.html" data-i18n="nav.home">Home</a>
+        <a href="./commands.html" data-i18n="nav.commands">Commands</a>
+        <a href="./legal.html" data-i18n="nav.legal">Terms &amp; Privacy</a>
+        <a data-repo-link href="https://github.com/derekz7/DukeTheBot" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

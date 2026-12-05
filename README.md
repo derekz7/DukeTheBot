@@ -77,7 +77,7 @@ Images can be up to 10 MB with sides up to 8000 px. The cut-out runs locally wit
 
 ### Other commands
 
-`/timeout`, `/untimeout` and `/clear` are moderation commands. `/invite` gives an invite link with the minimum permissions the bot needs, `/stats` shows uptime, RAM, ping, and server and music session counts, `/avatar user:@member` posts that member's avatar at full size (their server avatar if they have one), `/game` posts a Play button for the browser game [Cyber Liquid Tubes](https://cyber-liquid-tubes.onrender.com), and `/help` lists every command. Each server also gets its own log files.
+`/timeout`, `/untimeout` and `/clear` are moderation commands. `/invite` gives an invite link with the minimum permissions the bot needs, `/stats` shows uptime, RAM, ping, and server and music session counts, `/avatar user:@member` posts that member's avatar at full size (their server avatar if they have one), `/cat` posts a random cat picture from [TheCatAPI](https://thecatapi.com) (no API key needed), `/game` posts a Play button for the browser game [Cyber Liquid Tubes](https://cyber-liquid-tubes.onrender.com), and `/help` lists every command. Each server also gets its own log files.
 
 ## Per-server setup
 
@@ -124,10 +124,12 @@ Run `npm install` on the server itself. The native dependencies (ffmpeg, Opus, D
 
 ## Website (GitHub Pages)
 
-The static bilingual website (landing page, searchable command list, and Terms/Privacy pages) lives in `site/` and deploys automatically to GitHub Pages via `.github/workflows/pages.yml` when changes in `site/` are pushed to `main`.
+The website in `site/` has a landing page, a searchable command list, Terms of Service (`legal.html`) and a Privacy Policy (`privacy.html`), in English and Vietnamese. `.github/workflows/pages.yml` deploys it to GitHub Pages whenever something in `site/` is pushed to `main`.
 
-1. Open `site/config.js` and replace `YOUR_CLIENT_ID` with your bot's public Discord Application ID (`CLIENT_ID`) so the **Invite** buttons link to your bot.
-2. In your GitHub repository go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+1. Put your bot's Application ID in `clientId` in `site/config.js` so the Invite buttons point to your bot. It is public, unlike the token.
+2. In the GitHub repository, set **Settings → Pages → Source** to **GitHub Actions**.
+
+All page text lives in `site/assets/i18n.js`, including the command list (`DUKE_COMMANDS`). When you add or change a command, update that list too, and update `privacy.html`'s text if the bot starts reading, storing or sending new data.
 
 ## Data and logs
 
@@ -145,3 +147,7 @@ The static bilingual website (landing page, searchable command list, and Terms/P
 - `@snazzah/davey` must stay on `0.1.x`. Newer versions break Discord's DAVE voice encryption and the bot plays silence.
 - YouTube changes its anti-bot measures often and frequently blocks datacenter and VPS IPs. If YouTube links fail, try `npm update discord-player-youtubei`; SoundCloud still works as a fallback.
 - Facebook and Instagram also change often. If `/repost` starts failing on public posts, update yt-dlp: `node_modules\youtube-dl-exec\bin\yt-dlp.exe -U` (or `npm update youtube-dl-exec`).
+
+## License
+
+MIT, see [LICENSE](LICENSE).

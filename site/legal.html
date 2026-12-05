@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Legal — DukeTheBot</title>
+  <title>Legal · DukeTheBot</title>
   <link rel="icon" type="image/webp" href="./assets/logo.webp">
   <link rel="stylesheet" href="./assets/styles.css">
   <script src="./config.js" defer></script>
@@ -20,9 +20,9 @@
 
       <nav class="nav-links" id="nav-links">
         <a href="./index.html" data-i18n="nav.home">Trang chủ</a>
-        <a href="./commands.html" data-i18n="nav.commands">Danh sách lệnh</a>
-        <a href="./privacy.html" data-i18n="nav.privacy">Chính sách bảo mật</a>
-        <a class="active" href="./legal.html" data-i18n="nav.legal">Điều khoản &amp; Quyền riêng tư</a>
+        <a href="./commands.html" data-i18n="nav.commands">Lệnh</a>
+        <a class="active" href="./legal.html" data-i18n="nav.legal">Điều khoản</a>
+        <a href="./privacy.html" data-i18n="nav.privacy">Quyền riêng tư</a>
       </nav>
 
       <div class="nav-actions">
@@ -35,42 +35,31 @@
 
   <main class="container">
     <section class="page-hero">
-      <h1 data-i18n="legal.title">Điều khoản sử dụng &amp; Chính sách quyền riêng tư</h1>
-      <p data-i18n="legal.sub">Cập nhật cho phiên bản hiện tại của DukeTheBot — minh bạch dữ liệu và cách vận hành.</p>
+      <h1 data-i18n="legal.title">Điều khoản sử dụng</h1>
+      <p data-i18n="legal.sub">Áp dụng cho bot DukeTheBot và trang web này.</p>
     </section>
 
     <section class="legal-card" id="terms">
-      <h2 data-i18n="tos.h2">Điều khoản sử dụng (Terms of Service)</h2>
-      <p data-i18n="tos.p1">Khi mời hoặc sử dụng DukeTheBot trên server Discord của bạn, bạn đồng ý tuân thủ các quy tắc sau:</p>
+      <h2 data-i18n="tos.h2">Điều khoản sử dụng</h2>
+      <p data-i18n="tos.p1">Khi mời hoặc dùng DukeTheBot, bạn đồng ý với các điều sau:</p>
       <ul>
-        <li data-i18n="tos.l1">Bạn tự chịu trách nhiệm với cấu hình quản trị trên server của mình (kênh bẫy Spam Catch, ngưỡng anti-spam, hành động timeout/ban).</li>
-        <li data-i18n="tos.l2">Không sử dụng bot để spam, quấy rối hoặc vi phạm Điều khoản Dịch vụ và Nguyên tắc Cộng đồng của Discord.</li>
-        <li data-i18n="tos.l3">Chức năng /repost chỉ hỗ trợ bài đăng công khai trên Facebook/Instagram; không dùng để tải nội dung vi phạm bản quyền hoặc riêng tư.</li>
-        <li data-i18n="tos.l4">Bot được cung cấp theo trạng thái hiện có (MIT License) và không cam kết uptime 100% đối với các API bên thứ ba (YouTube, HenrikDev, Facebook/Instagram).</li>
+        <li data-i18n="tos.l1">Admin chịu trách nhiệm về cấu hình kiểm duyệt của server mình: kênh bẫy, ngưỡng chống spam, timeout và ban.</li>
+        <li data-i18n="tos.l2">Không dùng bot để spam, quấy rối, hay làm trái Điều khoản dịch vụ và Nguyên tắc cộng đồng của Discord.</li>
+        <li data-i18n="tos.l3">/repost chỉ dùng cho bài đăng công khai trên Facebook và Instagram. Đừng dùng nó để đăng lại nội dung riêng tư hoặc vi phạm bản quyền.</li>
+        <li data-i18n="tos.l4">Bot được cung cấp nguyên trạng theo giấy phép MIT. Các tính năng dựa vào dịch vụ bên ngoài (YouTube, HenrikDev, Facebook, Instagram, TheCatAPI) có thể ngừng chạy khi dịch vụ đó lỗi hoặc thay đổi.</li>
       </ul>
-    </section>
-
-    <section class="legal-card" id="privacy">
-      <h2 data-i18n="privacy.h2">Chính sách quyền riêng tư (Privacy Policy)</h2>
-      <p data-i18n="privacy.p1">DukeTheBot chỉ thu thập và lưu giữ lượng dữ liệu tối thiểu để tính năng hoạt động đúng:</p>
-      <ul>
-        <li data-i18n="privacy.l1">Cấu hình theo server (data/guilds.json): ID server, ngôn ngữ hiển thị, ID kênh bẫy, role admin, category ticket, kênh log và thông số anti-spam.</li>
-        <li data-i18n="privacy.l2">Dữ liệu Giveaway (data/giveaways.json &amp; data/giveaway-history.json): thông tin giveaway đang chạy và lịch sử trúng thưởng (tự động xóa sau 30 ngày mặc định).</li>
-        <li data-i18n="privacy.l3">File log hoạt động (logs/): ghi nhận các sự kiện quản trị (Spam Catch, ticket, lệnh admin, lỗi hệ thống) và tự động xóa sau 30 ngày mặc định.</li>
-        <li data-i18n="privacy.l4">Ảnh &amp; Video xử lý tạm thời (/removebg, /repost): được xử lý hoàn toàn trên RAM và giải phóng ngay sau khi gửi lên Discord, không lưu xuống ổ đĩa hay gửi sang dịch vụ AI bên ngoài.</li>
-        <li data-i18n="privacy.l5">Dữ liệu bên thứ ba: lệnh /valorant gửi Riot ID bạn nhập tới HenrikDev API để tra cứu thống kê công khai; lệnh nhạc tra cứu metadata từ YouTube/SoundCloud/Spotify.</li>
-        <li data-i18n="privacy.l6">Quyền kiểm soát: quản trị viên server có thể tắt Spam Catch bất kỳ lúc nào bằng /setup disable hoặc xóa bot khỏi server. Yêu cầu hỗ trợ có thể gửi qua GitHub Issues của dự án.</li>
-      </ul>
+      <p><span data-i18n="legal.privacyNote">Bot đọc và lưu dữ liệu gì được ghi ở trang Quyền riêng tư.</span> <a href="./privacy.html" data-i18n="nav.privacy">Quyền riêng tư</a></p>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span data-i18n="footer.note">Phát hành theo giấy phép MIT · Mã nguồn mở trên GitHub.</span>
+      <span data-i18n="footer.note">Mã nguồn mở trên GitHub, giấy phép MIT.</span>
       <div class="footer-links">
         <a href="./index.html" data-i18n="nav.home">Trang chủ</a>
-        <a href="./commands.html" data-i18n="nav.commands">Danh sách lệnh</a>
-        <a href="./privacy.html" data-i18n="nav.privacy">Chính sách bảo mật</a>
+        <a href="./commands.html" data-i18n="nav.commands">Lệnh</a>
+        <a href="./legal.html" data-i18n="nav.legal">Điều khoản</a>
+        <a href="./privacy.html" data-i18n="nav.privacy">Quyền riêng tư</a>
         <a data-repo-link href="https://github.com/derekz7/DukeTheBot" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>

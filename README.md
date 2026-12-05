@@ -77,7 +77,7 @@ Images can be up to 10 MB with sides up to 8000 px. The cut-out runs locally wit
 
 ### Other commands
 
-`/timeout`, `/untimeout` and `/clear` are moderation commands. `/invite` gives an invite link with the minimum permissions the bot needs, `/stats` shows uptime, RAM, ping, and server and music session counts, `/avatar user:@member` posts that member's avatar at full size (their server avatar if they have one), `/cat` and `/dog` post a random cat or dog picture from [TheCatAPI](https://thecatapi.com) or [TheDogAPI](https://thedogapi.com) (no API key needed), `/game` posts a Play button for the browser game [Cyber Liquid Tubes](https://cyber-liquid-tubes.onrender.com), and `/help` lists every command. Each server also gets its own log files.
+`/timeout`, `/untimeout` and `/clear` are moderation commands. `/clear` also removes messages older than 14 days, but Discord only allows deleting those one at a time, so it is slower. `/invite` gives an invite link with the minimum permissions the bot needs, `/stats` shows uptime, RAM, ping, and server and music session counts, `/avatar user:@member` posts that member's avatar at full size (their server avatar if they have one), `/cat` and `/dog` post a random cat or dog picture from [TheCatAPI](https://thecatapi.com) or [TheDogAPI](https://thedogapi.com) (no API key needed), `/game` posts Play buttons for the browser games [Minigame Arena](https://minigame-arena.onrender.com) and [Cyber Liquid Tubes](https://cyber-liquid-tubes.onrender.com) (marked as a draft), and `/help` lists every command. Each server also gets its own log files.
 
 ## Per-server setup
 

@@ -52,8 +52,17 @@ module.exports = [
       let messages = await interaction.channel.messages.fetch({ limit: 100 });
       if (user) messages = messages.filter((m) => m.author.id === user.id);
       const toDelete = [...messages.values()].slice(0, amount);
-      const deleted = await interaction.channel.bulkDelete(toDelete, true); // bỏ qua tin > 14 ngày
-      return interaction.editReply(tr('mod.cleared', { count: deleted.size }));
+      // Bulk delete only accepts messages < 14 days old (minus a margin); older ones must go one by one (slower, rate limited)
+      const cutoff = Date.now() - 14 * 24 * 60 * 60 * 1000 + 60_000;
+      const recent = toDelete.filter((m) => m.createdTimestamp > cutoff);
+      const old = toDelete.filter((m) => m.createdTimestamp <= cutoff);
+      let count = recent.length ? (await interaction.channel.bulkDelete(recent, true)).size : 0;
+      if (old.length) await interaction.editReply(tr('mod.clearingOld', { count: old.length }));
+      for (const m of old) {
+        // System messages (joins, pins...) can't be deleted; skip them
+        if (await m.delete().then(() => true, () => false)) count++;
+      }
+      return interaction.editReply(tr('mod.cleared', { count }));
     },
   },
 ];

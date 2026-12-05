@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Legal — DukeTheBot</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script src="./config.js" defer></script>
+  <script src="./assets/i18n.js" defer></script>
+  <script src="./assets/app.js" defer></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/logo.svg" alt="DukeTheBot logo">
+        <span>DukeTheBot</span>
+      </a>
+
+      <nav class="nav-links" id="nav-links">
+        <a href="./index.html" data-i18n="nav.home">Trang chủ</a>
+        <a href="./commands.html" data-i18n="nav.commands">Danh sách lệnh</a>
+        <a class="active" href="./legal.html" data-i18n="nav.legal">Điều khoản &amp; Quyền riêng tư</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="lang-btn" id="lang-toggle" type="button">🌐 VI → EN</button>
+        <a class="btn btn-primary btn-sm" data-invite-link href="#" data-i18n="nav.invite">Mời bot</a>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-hero">
+      <h1 data-i18n="legal.title">Điều khoản sử dụng &amp; Chính sách quyền riêng tư</h1>
+      <p data-i18n="legal.sub">Cập nhật cho phiên bản hiện tại của DukeTheBot — minh bạch dữ liệu và cách vận hành.</p>
+    </section>
+
+    <section class="legal-card" id="terms">
+      <h2 data-i18n="tos.h2">Điều khoản sử dụng (Terms of Service)</h2>
+      <p data-i18n="tos.p1">Khi mời hoặc sử dụng DukeTheBot trên server Discord của bạn, bạn đồng ý tuân thủ các quy tắc sau:</p>
+      <ul>
+        <li data-i18n="tos.l1">Bạn tự chịu trách nhiệm với cấu hình quản trị trên server của mình (kênh bẫy Spam Catch, ngưỡng anti-spam, hành động timeout/ban).</li>
+        <li data-i18n="tos.l2">Không sử dụng bot để spam, quấy rối hoặc vi phạm Điều khoản Dịch vụ và Nguyên tắc Cộng đồng của Discord.</li>
+        <li data-i18n="tos.l3">Chức năng /repost chỉ hỗ trợ bài đăng công khai trên Facebook/Instagram; không dùng để tải nội dung vi phạm bản quyền hoặc riêng tư.</li>
+        <li data-i18n="tos.l4">Bot được cung cấp theo trạng thái hiện có (MIT License) và không cam kết uptime 100% đối với các API bên thứ ba (YouTube, HenrikDev, Facebook/Instagram).</li>
+      </ul>
+    </section>
+
+    <section class="legal-card" id="privacy">
+      <h2 data-i18n="privacy.h2">Chính sách quyền riêng tư (Privacy Policy)</h2>
+      <p data-i18n="privacy.p1">DukeTheBot chỉ thu thập và lưu giữ lượng dữ liệu tối thiểu để tính năng hoạt động đúng:</p>
+      <ul>
+        <li data-i18n="privacy.l1">Cấu hình theo server (data/guilds.json): ID server, ngôn ngữ hiển thị, ID kênh bẫy, role admin, category ticket, kênh log và thông số anti-spam.</li>
+        <li data-i18n="privacy.l2">Dữ liệu Giveaway (data/giveaways.json &amp; data/giveaway-history.json): thông tin giveaway đang chạy và lịch sử trúng thưởng (tự động xóa sau 30 ngày mặc định).</li>
+        <li data-i18n="privacy.l3">File log hoạt động (logs/): ghi nhận các sự kiện quản trị (Spam Catch, ticket, lệnh admin, lỗi hệ thống) và tự động xóa sau 30 ngày mặc định.</li>
+        <li data-i18n="privacy.l4">Ảnh &amp; Video xử lý tạm thời (/removebg, /repost): được xử lý hoàn toàn trên RAM và giải phóng ngay sau khi gửi lên Discord, không lưu xuống ổ đĩa hay gửi sang dịch vụ AI bên ngoài.</li>
+        <li data-i18n="privacy.l5">Dữ liệu bên thứ ba: lệnh /valorant gửi Riot ID bạn nhập tới HenrikDev API để tra cứu thống kê công khai; lệnh nhạc tra cứu metadata từ YouTube/SoundCloud/Spotify.</li>
+        <li data-i18n="privacy.l6">Quyền kiểm soát: quản trị viên server có thể tắt Spam Catch bất kỳ lúc nào bằng /setup disable hoặc xóa bot khỏi server. Yêu cầu hỗ trợ có thể gửi qua GitHub Issues của dự án.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span data-i18n="footer.note">Phát hành theo giấy phép MIT · Mã nguồn mở trên GitHub.</span>
+      <div class="footer-links">
+        <a href="./index.html" data-i18n="nav.home">Trang chủ</a>
+        <a href="./commands.html" data-i18n="nav.commands">Danh sách lệnh</a>
+        <a data-repo-link href="https://github.com/derekz7/DukeTheBot" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

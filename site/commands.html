@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commands — DukeTheBot</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script src="./config.js" defer></script>
+  <script src="./assets/i18n.js" defer></script>
+  <script src="./assets/app.js" defer></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/logo.svg" alt="DukeTheBot logo">
+        <span>DukeTheBot</span>
+      </a>
+
+      <nav class="nav-links" id="nav-links">
+        <a href="./index.html" data-i18n="nav.home">Trang chủ</a>
+        <a class="active" href="./commands.html" data-i18n="nav.commands">Danh sách lệnh</a>
+        <a href="./legal.html" data-i18n="nav.legal">Điều khoản &amp; Quyền riêng tư</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="lang-btn" id="lang-toggle" type="button">🌐 VI → EN</button>
+        <a class="btn btn-primary btn-sm" data-invite-link href="#" data-i18n="nav.invite">Mời bot</a>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-hero">
+      <h1 data-i18n="commands.title">Danh sách lệnh của DukeTheBot</h1>
+      <p data-i18n="commands.sub">Tổng hợp toàn bộ slash command và context menu đang hoạt động.</p>
+    </section>
+
+    <div class="toolbar">
+      <input
+        id="cmd-search"
+        class="search-input"
+        type="search"
+        data-i18n-placeholder="commands.search"
+        placeholder="Tìm lệnh hoặc mô tả (ví dụ: play, spam, sticker...)"
+      >
+      <div class="filter-pills">
+        <button class="pill active" type="button" data-filter="all" data-i18n="filter.all">Tất cả</button>
+        <button class="pill" type="button" data-filter="music" data-i18n="filter.music">Nghe nhạc</button>
+        <button class="pill" type="button" data-filter="moderation" data-i18n="filter.moderation">Quản lý &amp; Setup</button>
+        <button class="pill" type="button" data-filter="media" data-i18n="filter.media">Ảnh, Video &amp; Game</button>
+        <button class="pill" type="button" data-filter="utility" data-i18n="filter.utility">Tiện ích</button>
+      </div>
+    </div>
+
+    <section id="cmd-list" class="cmd-list" aria-live="polite"></section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span data-i18n="footer.note">Phát hành theo giấy phép MIT · Mã nguồn mở trên GitHub.</span>
+      <div class="footer-links">
+        <a href="./index.html" data-i18n="nav.home">Trang chủ</a>
+        <a href="./legal.html" data-i18n="nav.legal">Điều khoản &amp; Quyền riêng tư</a>
+        <a data-repo-link href="https://github.com/derekz7/DukeTheBot" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

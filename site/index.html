@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DukeTheBot — Discord Bot</title>
+  <meta name="description" content="DukeTheBot: Music, Spam Catch honeypot & DM ticket appeals, local AI background removal, Valorant stats, giveaways, and video reposts.">
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script src="./config.js" defer></script>
+  <script src="./assets/i18n.js" defer></script>
+  <script src="./assets/app.js" defer></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/logo.svg" alt="DukeTheBot logo">
+        <span>DukeTheBot</span>
+      </a>
+
+      <nav class="nav-links" id="nav-links">
+        <a class="active" href="./index.html" data-i18n="nav.home">Trang chủ</a>
+        <a href="./commands.html" data-i18n="nav.commands">Danh sách lệnh</a>
+        <a href="./legal.html" data-i18n="nav.legal">Điều khoản &amp; Quyền riêng tư</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="lang-btn" id="lang-toggle" type="button">🌐 VI → EN</button>
+        <a class="btn btn-primary btn-sm" data-invite-link href="#" data-i18n="nav.invite">Mời bot</a>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="badge">
+          <span class="badge-dot"></span>
+          <span data-i18n="hero.badge">Discord.js v14 · Song ngữ Việt / Anh · Chạy đa server</span>
+        </div>
+        <h1 data-i18n="hero.title">Bot Discord đa năng: Nhạc, Chống Spam, Tách nền &amp; Tiện ích</h1>
+        <p data-i18n="hero.subtitle">
+          DukeTheBot giúp server của bạn phát nhạc ổn định, tự động bẫy tài khoản spam bằng Spam Catch + ticket khiếu nại qua DM, tạo sticker/emoji tức thì bằng AI chạy local và nhiều tiện ích giải trí khác.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" data-invite-link href="#" data-i18n="hero.ctaInvite">Mời bot vào server</a>
+          <a class="btn btn-secondary" href="./commands.html" data-i18n="hero.ctaCommands">Xem tất cả lệnh</a>
+          <a class="btn btn-secondary" data-repo-link href="https://github.com/derekz7/DukeTheBot" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+        <div class="hero-meta">
+          <span>✓ <span data-i18n="hero.meta1">Cấu hình riêng từng server</span></span>
+          <span>✓ <span data-i18n="hero.meta2">Không xin quyền Administrator</span></span>
+          <span>✓ <span data-i18n="hero.meta3">Mã nguồn mở MIT</span></span>
+        </div>
+      </div>
+
+      <aside class="discord-card" aria-label="Discord preview">
+        <div class="discord-msg">
+          <img class="discord-avatar" src="./assets/logo.svg" alt="DukeTheBot">
+          <div>
+            <div class="discord-header">
+              <span class="discord-name">DukeTheBot</span>
+              <span class="bot-tag">APP</span>
+            </div>
+            <div class="discord-embed">
+              <div class="discord-embed-title" data-i18n="mock.title">Bảng điều khiển DukeTheBot</div>
+              <div data-i18n="mock.desc">Phản hồi theo ngôn ngữ riêng của từng server (/setup language).</div>
+              <div class="discord-fields">
+                <div class="discord-field">
+                  <strong data-i18n="mock.f1Title">🎵 Nhạc &amp; Queue</strong>
+                  <span data-i18n="mock.f1Val">YouTube, SoundCloud, Spotify + nút bấm &amp; chọn bài nhanh</span>
+                </div>
+                <div class="discord-field">
+                  <strong data-i18n="mock.f2Title">🛡️ Spam Catch</strong>
+                  <span data-i18n="mock.f2Val">Kênh bẫy + tự timeout + mở ticket khiếu nại qua DM</span>
+                </div>
+                <div class="discord-field">
+                  <strong data-i18n="mock.f3Title">✂️ Tách nền AI</strong>
+                  <span data-i18n="mock.f3Val">IS-Net chạy local, tạo emoji/sticker chỉ với 1 bấm</span>
+                </div>
+                <div class="discord-field">
+                  <strong data-i18n="mock.f4Title">🎮 Valorant &amp; Giveaway</strong>
+                  <span data-i18n="mock.f4Val">Thẻ thống kê PNG 10 trận ranked &amp; vòng quay voice GIF</span>
+                </div>
+              </div>
+              <div class="discord-buttons">
+                <span class="discord-btn-chip primary">/play</span>
+                <span class="discord-btn-chip">/setup spamcatch</span>
+                <span class="discord-btn-chip">/removebg</span>
+                <span class="discord-btn-chip">/valorant</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2 data-i18n="features.title">Tính năng nổi bật</h2>
+        <p data-i18n="features.sub">Mọi module đều được thiết kế gọn nhẹ, không lưu thừa dữ liệu người dùng.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-icon">🎵</div>
+          <h3 data-i18n="f1.title">Nghe nhạc mượt mà</h3>
+          <p data-i18n="f1.desc">Hỗ trợ YouTube (kể cả playlist &amp; Mix/Radio), SoundCloud, Spotify metadata và link trực tiếp. Có nút điều khiển ngay trên bảng Đang phát.</p>
+          <div class="tag-row"><code>/play</code><code>/queue</code><code>/loop</code></div>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">🛡️</div>
+          <h3 data-i18n="f2.title">Spam Catch &amp; Ticket DM</h3>
+          <p data-i18n="f2.desc">Ai gửi link lừa đảo vào kênh bẫy sẽ bị xóa tin, timeout và quét tin gần đây. Người bị timeout có thể mở ticket khiếu nại riêng tư qua DM.</p>
+          <div class="tag-row"><code>/setup spamcatch</code><code>/setup antispam</code></div>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">✂️</div>
+          <h3 data-i18n="f3.title">Tách nền → Emoji / Sticker</h3>
+          <p data-i18n="f3.desc">Dùng /removebg hoặc chuột phải → Ứng dụng → Tách nền. Chạy model IS-Net cục bộ miễn phí, tự căn 320×320 viền trắng và thêm vào server bằng 1 nút bấm.</p>
+          <div class="tag-row"><code>/removebg</code><code>Apps → Tách nền</code></div>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">🎯</div>
+          <h3 data-i18n="f4.title">Tra cứu Valorant (/valorant)</h3>
+          <p data-i18n="f4.desc">Xuất ảnh thẻ thống kê rank hiện tại, peak rank, tỉ lệ headshot, ADR, KDA và bảng vai trò từ 10 trận đấu hạng gần nhất.</p>
+          <div class="tag-row"><code>/valorant</code><code>PNG Card</code></div>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">🎉</div>
+          <h3 data-i18n="f5.title">Giveaway &amp; Vòng quay Voice</h3>
+          <p data-i18n="f5.desc">Tạo giveaway có đếm ngược và lưu khi restart, hoặc quay ngẫu nhiên thành viên trong kênh thoại kèm ảnh GIF vòng quay may mắn.</p>
+          <div class="tag-row"><code>/giveaway start</code><code>/giveaway voice</code></div>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">🎬</div>
+          <h3 data-i18n="f6.title">Repost Video &amp; Tiện ích Server</h3>
+          <p data-i18n="f6.desc">Đăng lại video công khai từ Facebook/Instagram phát thẳng trên Discord (stream qua RAM, không ghi ổ đĩa), xuất danh sách thành viên theo role/voice.</p>
+          <div class="tag-row"><code>/repost</code><code>/members</code><code>/avatar</code></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="setup">
+      <div class="section-header">
+        <h2 data-i18n="setup.title">Thiết lập nhanh cho Admin</h2>
+        <p data-i18n="setup.sub">Chỉ mất khoảng 1 phút để bật Spam Catch cho server mới.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3 data-i18n="s1.title">Mời bot với quyền chuẩn</h3>
+          <p data-i18n="s1.desc">Dùng nút Mời bot hoặc lệnh /invite. Bot chỉ yêu cầu các quyền cần thiết, không đòi Administrator.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3 data-i18n="s2.title">Chuẩn bị kênh &amp; Category</h3>
+          <p data-i18n="s2.desc">Tạo 1 kênh bẫy (ví dụ #spam-catch) và 1 category Tickets ẩn với @everyone.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3 data-i18n="s3.title">Đặt thứ tự Role</h3>
+          <p data-i18n="s3.desc">Trong Cài đặt Server → Vai trò, kéo role của bot lên CAO HƠN role thành viên thường.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <h3 data-i18n="s4.title">Chạy lệnh /setup</h3>
+          <p data-i18n="s4.desc">Chạy /setup spamcatch và tùy chọn /setup language để chọn Tiếng Việt hoặc English.</p>
+        </div>
+      </div>
+
+      <div class="callout" data-i18n="setup.tip">
+        💡 Lưu ý quan trọng: Discord không cho phép bot timeout thành viên có role ngang bằng hoặc cao hơn role của bot (kể cả khi có quyền Administrator). Hãy kiểm tra bước 3 nếu timeout không hoạt động.
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span data-i18n="footer.note">Phát hành theo giấy phép MIT · Mã nguồn mở trên GitHub.</span>
+      <div class="footer-links">
+        <a href="./commands.html" data-i18n="nav.commands">Danh sách lệnh</a>
+        <a href="./legal.html#terms" data-i18n="tos.h2">Điều khoản sử dụng</a>
+        <a href="./legal.html#privacy" data-i18n="privacy.h2">Chính sách quyền riêng tư</a>
+        <a data-repo-link href="https://github.com/derekz7/DukeTheBot" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

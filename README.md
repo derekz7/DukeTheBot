@@ -122,6 +122,13 @@ pm2 save && pm2 startup
 ```
 Run `npm install` on the server itself. The native dependencies (ffmpeg, Opus, DAVE encryption) are built per platform, so don't copy `node_modules` between Windows and Linux.
 
+## Website (GitHub Pages)
+
+The static bilingual website (landing page, searchable command list, and Terms/Privacy pages) lives in `site/` and deploys automatically to GitHub Pages via `.github/workflows/pages.yml` when changes in `site/` are pushed to `main`.
+
+1. Open `site/config.js` and replace `YOUR_CLIENT_ID` with your bot's public Discord Application ID (`CLIENT_ID`) so the **Invite** buttons link to your bot.
+2. In your GitHub repository go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+
 ## Data and logs
 
 | Path | Contents | Committed? |

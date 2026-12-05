@@ -214,7 +214,7 @@ window.DUKE_COMMANDS = [
   { name: '/giveaway start|roll|voice|history', cat: 'media', perm: 'manageGuild', vi: 'Tạo giveaway có nút tham gia, quay ngay, quay trong kênh voice bằng GIF, hoặc xem lịch sử.', en: 'Run giveaways with a join button, draw early, spin a wheel GIF in voice, or view past draws.' },
   { name: '/cat', cat: 'media', perm: 'everyone', vi: 'Gửi một ảnh mèo ngẫu nhiên từ TheCatAPI.', en: 'Post a random cat picture from TheCatAPI.' },
   { name: '/dog', cat: 'media', perm: 'everyone', vi: 'Gửi một ảnh chó ngẫu nhiên từ TheDogAPI.', en: 'Post a random dog picture from TheDogAPI.' },
-  { name: '/game', cat: 'media', perm: 'everyone', vi: 'Gửi nút mở game trình duyệt Cyber Liquid Tubes.', en: 'Post a Play button for the Cyber Liquid Tubes browser game.' },
+  { name: '/game', cat: 'media', perm: 'everyone', vi: 'Gửi nút mở các game trình duyệt Minigame Arena và Cyber Liquid Tubes (bản nháp).', en: 'Post Play buttons for the Minigame Arena and Cyber Liquid Tubes browser games (Tubes is a draft).' },
 
   { name: '/members role|voice', cat: 'utility', perm: 'manageGuild', vi: 'Liệt kê thành viên theo role hoặc kênh voice, có nút copy danh sách.', en: 'List members by role or voice channel, with a button to copy the list.' },
   { name: '/avatar <user>', cat: 'utility', perm: 'everyone', vi: 'Xem avatar cỡ lớn (ưu tiên avatar riêng trong server).', en: 'Show a member’s avatar at full size (their server avatar if they have one).' },
